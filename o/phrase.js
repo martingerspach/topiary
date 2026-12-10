@@ -2,11 +2,14 @@
 // Ses trois noms sont des boutons à état. Chacun montre dessous ce qu'il recouvre : la situation du client, puis les
 // livrables. On passe d'un mot à l'autre de quatre façons : cliquer un mot, « Ensuite » au pied du volet (il ne bouge
 // pas au bureau), les flèches du clavier sur un mot, un glissé horizontal au doigt.
-// Le mouvement suit l'ordre de la phrase : le trait corail quitte l'ancien mot par le côté du nouveau et entre dans le
-// nouveau par le côté opposé, en ondulant, puis se pose (vague.js : le même trait que le survol des liens).
-// Les volets (2026-12-10) : l'ancien texte s'efface sur place ; la situation arrive ligne par ligne, chaque ligne montant
-// derrière son bord, puis les livrables un à un, leur filet se traçant de gauche à droite. Un clic pendant un changement
-// ne fait rien sauter : les traits sont des ressorts, et le volet interrompu cède aussitôt la place.
+// Le mouvement suit l'ordre de la phrase. Les soulignés sont des traits droits (2026-12-11), trois par mot dans une
+// fenêtre calée sur l'encre des lettres et sur les pixels de l'écran : le filet de repos, le filet d'encre du survol et
+// le trait corail du mot choisi. Tout glisse dans le même sens, celui du parcours : le corail sort de l'ancien mot du
+// côté du nouveau, le filet de repos revient derrière lui ; dans le nouveau mot, le filet sort devant le corail qui
+// entre. Au survol, le filet d'encre entre par le côté d'où vient le pointeur et sort par celui où il part.
+// Les volets : l'ancien texte s'efface sur place ; la situation arrive ligne par ligne, chaque ligne montant derrière
+// son bord, puis les livrables un à un, leur filet se traçant de gauche à droite. Un clic pendant un changement ne
+// fait rien sauter : chaque trait repart de là où il est, et le volet interrompu cède aussitôt la place.
 (function () {
   // Situations raccourcies pour cette piste : deux phrases, les précisions sont dans les livrables
   const LEDE = {
@@ -24,6 +27,8 @@
   // reste en place ; seule l'étiquette du volet affiché se voit (les autres sont cachées aux lecteurs d'écran). Les deux
   // icônes sont empilées de même. index.html pose le même balisage avant le montage.
   const LABELS = NEXT.map(([k, v], i) => `<span class="o-phr__next-l${i ? '' : ' is-on'}"${i ? ' aria-hidden="true"' : ''}><span class="o-phr__next-k">${k}</span> <span class="o-phr__next-v">${v}</span></span>`).join('');
+  // Les trois traits d'un mot : filet de repos, filet d'encre du survol, trait corail
+  const BARS = '<span class="o-u" aria-hidden="true"><i class="o-u__h"></i><i class="o-u__k"></i><i class="o-u__m"></i></span>';
   const ICONS = `<span class="o-phr__ico"><span class="o-phr__ico-i is-on">${ARROW}</span><span class="o-phr__ico-i">${BACK}</span></span>`;
 
   OV.register({
@@ -38,7 +43,7 @@
       details: [
         'Quatre façons de changer de mot : cliquer un mot ; « Ensuite » au pied du volet (au bureau, il reste à la même place, on peut enchaîner les clics) ; les flèches gauche et droite sur un mot ; un glissé horizontal au téléphone.',
         'Hauteur fixe au bureau : rien ne saute. Au téléphone, la hauteur suit le volet en douceur et, après « Ensuite », la page remonte au début de la phrase si elle était sortie de l’écran.',
-        'Mots non choisis en gris de texte, soulignés d’un filet ; au survol, le mot et son filet passent à l’encre.',
+        'Mots non choisis en gris de texte, soulignés d’un filet ; au survol, le mot passe à l’encre et un filet d’encre se trace sous lui, depuis le côté du pointeur.',
         'La situation et le premier livrable partagent la même ligne de base.',
         'Lecteurs d’écran : boutons à état, et une annonce discrète du mot choisi avec sa situation.',
         'Mouvements réduits : le changement est immédiat, sans tracé ni glissement.',
@@ -54,7 +59,7 @@
     ],
     mount(slot, { kit, offre: O, reduce }) {
       const F = O.families;
-      const w = (f, i) => `<button class="o-phr__w" type="button" data-i="${i}" style="--i:${i}" aria-pressed="${i === 0}" aria-controls="o-phr-p${i}">${kit.esc(f.noun)}</button>`;
+      const w = (f, i) => `<button class="o-phr__w" type="button" data-i="${i}" style="--i:${i}" aria-pressed="${i === 0}" aria-controls="o-phr-p${i}">${kit.esc(f.noun)}${BARS}</button>`;
       const panels = F.map((f, i) => `
         <div class="o-phr__panel${i === 0 ? ' is-on' : ''}" id="o-phr-p${i}" role="region" aria-labelledby="o-phr-h${i}">
           <h3 class="vh" id="o-phr-h${i}">${NAME[i]}</h3>
@@ -67,7 +72,7 @@
           <div class="o-phr__stage">
             <div class="o-phr__panels">${panels}</div>
             <div class="o-phr__foot">
-              <button class="o-phr__next" type="button" aria-controls="o-phr-p0 o-phr-p1 o-phr-p2" data-vague=".o-phr__next-l.is-on .o-phr__next-v"><span class="o-phr__next-t">${LABELS}</span>${ICONS}</button>
+              <button class="o-phr__next" type="button" aria-controls="o-phr-p0 o-phr-p1 o-phr-p2"><span class="o-phr__next-t">${LABELS}</span>${ICONS}</button>
             </div>
           </div>
           <p class="vh" aria-live="polite" data-say></p>
@@ -83,42 +88,95 @@
       const stacked = matchMedia('(max-width: 960px)');
       root.classList.add('is-live');
 
-      let cur = 0, anims = [], timer = 0, undo = [];
+      let cur = 0, anims = [], timer = 0, undo = [], chosen = false;
       const parts = (p) => [p.querySelector('.o-phr__lede'), ...p.querySelectorAll('.o-phr__items li')];
       const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
-      // Les soulignés des trois mots : un filet de repos et un trait corail par mot, tracés par vague.js. Sans lui
-      // (script absent), les traits droits de phrase.css restent en place.
-      const V = window.TOPIARY_VAGUE;
-      const lambda = (fs) => clamp(fs * 0.62, 24, 58);
-      const lines = V ? words.map((b) => ({
-        hair: V.make(b, { cls: 'vague--hair', inset: 0.03, amp: (fs) => clamp(fs * 0.03, 1.6, 2.8), lambda }),
-        mark: V.make(b, { cls: 'vague--mark', inset: 0.03, amp: (fs) => clamp(fs * 0.042, 2, 4), lambda, calm: 5.2 }),
-      })) : null;
-      if (lines) root.classList.add('is-vague');
-      let ltimers = [];
-      const later = (fn, ms) => ltimers.push(setTimeout(fn, ms));
-      // L'état des traits pour le mot choisi i, venu du côté « dir » (1 : de la gauche vers la droite)
-      function underline(i, dir, animate) {
-        if (!lines) return;
-        ltimers.forEach(clearTimeout); ltimers = [];
-        const fromSide = dir > 0 ? 'left' : 'right', toSide = dir > 0 ? 'right' : 'left';
-        lines.forEach((L, k) => {
-          if (k === i) return;
-          if (L.mark.drawn) { L.mark.hide(k < i ? 'right' : 'left'); later(() => L.hair.show(k < i ? 'left' : 'right', false), animate ? 160 : 0); }
-          else L.hair.show('left', false);
-          L.hair.wave(false);
+      // ---------- Les soulignés ----------
+      // Chaque trait a une position x dans sa fenêtre : 0 posé, -H rentré à gauche, +H rentré à droite. Un seul moteur
+      // les fait glisser ; un ordre donné en cours de route repart de la position du moment.
+      const H = 1.02;
+      const EASE = {
+        in: (t) => Math.pow(t, 2.2),                                              // sortie : en accélérant
+        out: (t) => 1 - Math.pow(1 - t, 4),                                       // entrée : vive puis très douce
+        io: (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2), // tracé de l'arrivée
+      };
+      const mk = (el) => ({ el, x: -H, a: null });
+      const bars = words.map((b) => { const u = b.querySelector('.o-u'); return { u, h: mk(u.children[0]), k: mk(u.children[1]), m: mk(u.children[2]) }; });
+      const all = bars.flatMap((B) => [B.h, B.k, B.m]);
+      const put = (s) => { s.el.style.transform = `translate3d(${(s.x * 100).toFixed(2)}%, 0, 0)`; };
+      const hid = (s) => Math.abs(s.x) >= 1;
+      let raf = 0;
+      function tick(now) {
+        raf = 0;
+        let busy = false;
+        all.forEach((s) => {
+          const a = s.a;
+          if (!a) return;
+          if (now < a.t0) { busy = true; return; }
+          if (a.x0 === null) a.x0 = s.x;
+          const t = Math.min(1, (now - a.t0) / a.dur);
+          s.x = a.x0 + (a.to - a.x0) * a.ease(t);
+          put(s);
+          if (t < 1) busy = true; else s.a = null;
         });
-        lines[i].hair.hide(toSide);
-        later(() => {
-          lines[i].mark.show(fromSide, animate);
-          if (animate) later(() => lines[i].mark.wave(false), 430);
-        }, animate ? 130 : 0);
+        if (busy) raf = requestAnimationFrame(tick);
       }
-      // Au survol d'un mot qu'on peut choisir, son filet ondule
-      if (lines) words.forEach((b, i) => {
-        b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && i !== cur) lines[i].hair.wave(true); });
-        b.addEventListener('pointerleave', () => lines[i].hair.wave(false));
+      // from : le côté d'où entre un trait rentré (un trait déjà visible repart de sa place, sans attendre)
+      function slide(s, to, { from = null, dur = 520, ease = 'out', delay = 0, animate = true } = {}) {
+        if (!animate || reduce.matches || (hid(s) && Math.abs(to) >= 1)) { s.a = null; s.x = to; put(s); return; }
+        if (hid(s)) { if (from !== null) { s.x = from; put(s); } } else delay = 0;
+        s.a = { x0: null, to, t0: performance.now() + delay, dur, ease: EASE[ease] };
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      // La fenêtre des traits : ses deux bouts sur l'encre de la première et de la dernière lettre (mesurée au canevas),
+      // ses bords et ses épaisseurs sur des pixels entiers de l'écran. Sans mesure fiable, les retraits de phrase.css.
+      const pen = document.createElement('canvas').getContext('2d');
+      function fit() {
+        const dpr = window.devicePixelRatio || 1, px = (v) => Math.round(v * dpr) / dpr;
+        words.forEach((b, i) => {
+          const u = bars[i].u, cs = getComputedStyle(b), fs = parseFloat(cs.fontSize), r = b.getBoundingClientRect();
+          if (!r.width) return;
+          let l = fs * 0.03, rr = fs * 0.03;
+          try {
+            pen.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+            if ('letterSpacing' in pen) pen.letterSpacing = cs.letterSpacing;
+            if ('fontKerning' in pen) pen.fontKerning = cs.fontKerning;
+            const m = pen.measureText(b.firstChild.nodeValue);
+            if (Math.abs(m.width - r.width) < 1.5 && Number.isFinite(m.actualBoundingBoxRight)) { l = -m.actualBoundingBoxLeft; rr = r.width - m.actualBoundingBoxRight; }
+          } catch (e) { /* pas de mesure : retraits par défaut */ }
+          const hm = Math.max(1 / dpr, px(Math.max(3, fs * 0.068))), hh = Math.max(1 / dpr, px(Math.max(1.5, fs * 0.022)));
+          const x0 = px(r.left + scrollX + l), x1 = px(r.right + scrollX - rr), y1 = px(r.bottom + scrollY - fs * 0.01);
+          u.style.left = `${(x0 - r.left - scrollX).toFixed(3)}px`;
+          u.style.right = `${(r.right + scrollX - x1).toFixed(3)}px`;
+          u.style.bottom = `${(r.bottom + scrollY - y1).toFixed(3)}px`;
+          u.style.height = `${hm}px`;
+          u.style.setProperty('--uh', `${hh}px`);
+          u.style.setProperty('--ut', `${px((hm - hh) / 2)}px`);
+        });
+      }
+      root.classList.add('is-bars');
+      all.forEach(put);
+      // Le mot i est choisi, venu dans le sens dir (1 : de gauche à droite dans la phrase)
+      function underline(i, dir, animate) {
+        bars.forEach((B, k) => {
+          if (k === i) {
+            slide(B.h, dir * H, { animate, ease: 'in', dur: 260 });
+            slide(B.k, dir * H, { animate, ease: 'in', dur: 260 });
+            slide(B.m, 0, { animate, from: -dir * H, delay: 150, dur: 640 });
+            return;
+          }
+          // un autre mot : son corail sort du côté du mot choisi, son filet revient derrière lui
+          const side = k < i ? 1 : -1, was = !hid(B.m);
+          slide(B.m, side * H, { animate, ease: 'in', dur: 280 });
+          slide(B.h, 0, { animate, from: -side * H, delay: was ? 170 : 0, dur: 600 });
+        });
+      }
+      // Au survol d'un mot qu'on peut choisir : le filet d'encre entre par le côté du pointeur, et sort par celui où il part
+      words.forEach((b, i) => {
+        const side = (e) => { const r = b.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
+        b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && i !== cur) slide(bars[i].k, 0, { from: side(e) * H, dur: 480 }); });
+        b.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') slide(bars[i].k, side(e) * H, { ease: 'io', dur: 440 }); });
       });
 
       // Une situation découpée en lignes le temps de son arrivée (chaque ligne monte derrière son bord) ; le texte
@@ -172,7 +230,6 @@
         ia.classList.remove('is-on'); ib.classList.add('is-on');
         shown = i;
         hug(animate && !reduce.matches);
-        if (V) V.refresh(next);
         if (!animate || reduce.matches) return;
         const s = dir < 0 ? -1 : 1;
         const OUT = { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'both' };
@@ -211,7 +268,9 @@
         words[i].style.setProperty('--o', dir > 0 ? 'left' : 'right');
         words[cur].setAttribute('aria-pressed', 'false');
         words[i].setAttribute('aria-pressed', 'true');
-        underline(i, dir, !reduce.matches);
+        chosen = true;
+        root.classList.add('is-seen');
+        underline(i, dir, how !== 'init');
         // Volets : un changement en cours s'arrête net (son volet cède la place sans rejouer de sortie), sinon l'ancien
         // s'efface sur place ; puis le nouveau entre
         const busy = anims.length > 0;
@@ -224,32 +283,34 @@
         cur = i;
         sync();
         if (!reduce.matches) {
+          // Tout va dans le sens du parcours, comme les traits et l'étiquette de « Ensuite » : en avant, l'ancien texte
+          // s'efface vers le haut et le nouveau monte ; en arrière, l'inverse.
           const OUT = 'cubic-bezier(.4, 0, 1, 1)', IN = 'cubic-bezier(.16, 1, .3, 1)';
-          const rise = stacked.matches ? 12 : 18;
+          const rise = (stacked.matches ? 12 : 18) * dir;
           let t0 = 0;
           if (!busy) {
             from.classList.add('is-leaving');
             parts(from).forEach((el) => anims.push(el.animate(
-              [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }],
-              { duration: 170, easing: OUT, fill: 'both' })));
-            timer = setTimeout(() => from.classList.remove('is-leaving'), 180);
-            t0 = 120;
+              [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-6 * dir}px)` }],
+              { duration: 160, easing: OUT, fill: 'both' })));
+            timer = setTimeout(() => from.classList.remove('is-leaving'), 170);
+            t0 = 100;
           }
-          // la situation, ligne par ligne
+          // la situation, ligne par ligne, quand le corail entre dans son mot
           const lede = to.querySelector('.o-phr__lede');
           const rows = splitLines(lede) || [lede];
           rows.forEach((el, k) => anims.push(el.animate(
-            [{ opacity: 0, transform: 'translateY(105%)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }],
-            { duration: 780, delay: t0 + k * 62, easing: IN, fill: 'backwards' })));
+            [{ opacity: 0, transform: `translateY(${105 * dir}%)` }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }],
+            { duration: 720, delay: t0 + k * 56, easing: IN, fill: 'backwards' })));
           // les livrables, un à un, leur filet se trace
           [...to.querySelectorAll('.o-phr__items li')].forEach((el, k) => {
-            const delay = t0 + 90 + k * 68;
+            const delay = t0 + 80 + k * 60;
             anims.push(el.animate(
               [{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: 'none' }],
-              { duration: 760, delay, easing: IN, fill: 'backwards' }));
+              { duration: 700, delay, easing: IN, fill: 'backwards' }));
             try {
               anims.push(el.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }],
-                { duration: 980, delay: delay + 40, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'backwards', pseudoElement: '::after' }));
+                { duration: 820, delay: delay + 40, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'backwards', pseudoElement: '::after' }));
             } catch (e) { /* pseudoElement non pris en charge : le filet est là d'emblée */ }
           });
           const mine = anims;
@@ -299,26 +360,32 @@
       });
       box.addEventListener('pointercancel', () => { pid = null; });
 
-      // À l'arrivée de la section, les soulignés se tracent une fois (corail d'abord, puis les deux filets)
-      function arrive() {
-        words.forEach((x) => x.style.removeProperty('--o'));
-        root.classList.remove('is-seen', 'is-arriving');
-        if (lines) {
-          // le corail d'abord, en ondulant, puis les deux filets
-          ltimers.forEach(clearTimeout); ltimers = [];
-          lines.forEach((L) => { L.mark.snap(false); L.hair.snap(false); });
-          root.classList.add('is-seen');
-          if (reduce.matches) { lines.forEach((L, k) => (k === cur ? L.mark : L.hair).snap(true)); return; }
-          later(() => { lines[cur].mark.show('left', true); later(() => lines[cur].mark.wave(false), 520); }, 120);
-          let n = 0;
-          lines.forEach((L, k) => { if (k !== cur) later(() => L.hair.show('left', false), 420 + 160 * n++); });
-          return;
-        }
-        if (reduce.matches) { root.classList.add('is-seen'); return; }
-        void root.offsetWidth;
-        root.classList.add('is-arriving');
-        requestAnimationFrame(() => root.classList.add('is-seen'));
-        setTimeout(() => root.classList.remove('is-arriving'), 1700);
+      // À l'arrivée de la section, les soulignés se tracent une fois, de gauche à droite : le corail quand la phrase
+      // finit d'apparaître (reveal.js), puis les deux filets. Un mot déjà choisi : tout est en place, rien ne se rejoue.
+      let atimer = 0;
+      function draw() {
+        all.forEach((s) => { s.a = null; s.x = -H; put(s); });
+        root.classList.add('is-seen');
+        slide(bars[cur].m, 0, { from: -H, delay: 60, dur: 920, ease: 'io' });
+        let n = 0;
+        bars.forEach((B, k) => { if (k !== cur) slide(B.h, 0, { from: -H, delay: 340 + 150 * n++, dur: 820, ease: 'io' }); });
+      }
+      function arrive(e) {
+        clearTimeout(atimer);
+        if (e && e.type === 'o-phr:replay') { chosen = false; draw(); return; }
+        const t0 = performance.now();
+        (function wait() {
+          if (chosen) return;
+          // la phrase n'a pas encore commencé d'apparaître : on l'attend (4 s au plus)
+          const veiled = document.documentElement.classList.contains('rv') && !title.classList.contains('rv-in') && !root.classList.contains('rv-seen');
+          if (veiled && performance.now() - t0 < 4000) { atimer = setTimeout(wait, 80); return; }
+          let left = 0;
+          if (!reduce.matches && title.getAnimations) title.getAnimations({ subtree: true }).forEach((a) => {
+            const t = a.effect && a.effect.getComputedTiming();
+            if (t && Number.isFinite(t.endTime)) left = Math.max(left, t.endTime - (a.currentTime || 0));
+          });
+          atimer = setTimeout(() => { if (!chosen) draw(); }, Math.max(0, left - 260));
+        })();
       }
       const io = new IntersectionObserver((es) => {
         if (es.some((e) => e.isIntersecting)) { io.disconnect(); arrive(); }
@@ -330,12 +397,14 @@
       fitBox();
       hug(false);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => hug(false));
-      const ro = new ResizeObserver(() => { fitBox(); hug(false); if (lines) lines.forEach((L) => { L.hair.refit(); L.mark.refit(); }); });
+      fit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      const ro = new ResizeObserver(() => { fitBox(); hug(false); fit(); });
       ro.observe(title);
       pans.forEach((p) => ro.observe(p));
       const onMq = () => fitBox();
       stacked.addEventListener('change', onMq);
-      return () => { io.disconnect(); ro.disconnect(); stacked.removeEventListener('change', onMq); anims.forEach((a) => a.cancel()); clearTimeout(timer); ltimers.forEach(clearTimeout); if (lines) lines.forEach((L) => { L.hair.destroy(); L.mark.destroy(); }); };
+      return () => { io.disconnect(); ro.disconnect(); stacked.removeEventListener('change', onMq); anims.forEach((a) => a.cancel()); clearTimeout(timer); clearTimeout(atimer); cancelAnimationFrame(raf); };
     },
   });
 })();

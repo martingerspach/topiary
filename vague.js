@@ -1,7 +1,7 @@
 // Topiary v4.2 : la vague (2026-12-10). Un trait qui ondule à la place du souligné droit : au survol d'un lien de texte,
 // il se trace depuis le côté par où le pointeur entre, coule tant qu'on reste dessus, puis se retire du côté où l'on sort.
 // Une seule couleur, celle de l'accent (--vague, réglable par contexte dans vague.css). La phrase « Nous créons votre
-// marque… » (o/phrase.js) dessine ses soulignés avec le même trait : même geste partout.
+// marque… » (o/phrase.js) garde des soulignés droits, à la demande de Martin (2026-12-11).
 // Chaque trait est un tracé SVG recalculé à chaque image tant qu'il bouge : amplitude, début et fin du tracé suivent
 // des ressorts à amortissement critique (aucun dépassement, indépendant de la cadence de l'écran).
 // Sans script, mouvements réduits, lien sur plusieurs lignes ou écran tactile : le souligné droit d'origine.
@@ -119,7 +119,7 @@
 
   /* ---------- Le survol des liens de texte ---------- */
   // data-vague="<sélecteur>" : le trait se pose sous cet élément du lien plutôt que sous le lien entier
-  const SEL = '.pied__link, .pied__addr, .foot a, .night__addr, .night__ask a, .night__base a, .legal a, .o-phr__next, [data-vague]';
+  const SEL = '.pied__link, .pied__addr, .foot a, .night__addr, .night__ask a, .night__base a, .legal a, [data-vague]';
   const ctl = new WeakMap(), hostOf = new WeakMap();
   const pick = (el) => { const q = el.getAttribute('data-vague'); return (q && el.querySelector(q)) || el; };
   const sideOf = (el, x) => { const r = el.getBoundingClientRect(); return x < r.left + r.width / 2 ? 'left' : 'right'; };
