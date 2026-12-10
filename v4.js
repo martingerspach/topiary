@@ -152,7 +152,11 @@
           if (k && l.y < k.y + k.h * 0.5) { const x1 = Math.max(k.x + k.w, l.x + l.w); k.x = Math.min(k.x, l.x); k.w = x1 - k.x; k.h = Math.max(k.y + k.h, l.y + l.h) - k.y; }
           else rows.push({ ...l });
         });
-        rows.forEach((k, i) => { const nx = rows[i + 1]; if (nx && k.y + k.h > nx.y) k.h = nx.y - k.y; });
+        // les découpes se touchent d'une ligne à l'autre (sinon le tracé reparaît en points dans l'interligne), avec un
+        // peu d'air au-dessus de la première et sous la dernière
+        const airY = rows.length ? Math.round(rows[0].h * 0.14) : 0;
+        rows.forEach((k, i) => { const nx = rows[i + 1]; if (nx) k.h = nx.y - k.y; });
+        if (rows.length) { rows[0].y -= airY; rows[0].h += airY; rows[rows.length - 1].h += airY; }
         const cuts = rows.map((l) => [l.x - air, l.y, l.w + 2 * air, l.h]);
         const img = ['linear-gradient(#000, #000)', ...cuts.map(() => 'linear-gradient(#000, #000)')].join(', ');
         const size = ['100% 100%', ...cuts.map((c) => `${c[2].toFixed(1)}px ${c[3].toFixed(1)}px`)].join(', ');

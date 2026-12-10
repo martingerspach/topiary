@@ -1,7 +1,7 @@
 // Piste 2 « La phrase », version 2 : le titre est la phrase « Nous créons votre marque, vos médias et vos outils. »
 // Ses trois noms sont des boutons à état. Chacun montre dessous ce qu'il recouvre : la situation du client, puis les
-// livrables. On passe d'un mot à l'autre de quatre façons : cliquer un mot, « Ensuite » au pied du volet (il ne bouge
-// pas au bureau), les flèches du clavier sur un mot, un glissé horizontal au doigt.
+// livrables. On passe d'un mot à l'autre de trois façons : cliquer un mot, les flèches du clavier sur un mot, un glissé
+// horizontal au doigt. (Le bouton « Ensuite » du pied du volet est retiré à la demande de Martin, 2026-12-11.)
 // Le mouvement suit l'ordre de la phrase. Les soulignés sont des traits droits (2026-12-11), trois par mot dans une
 // fenêtre calée sur l'encre des lettres et sur les pixels de l'écran : le filet de repos, le filet d'encre du survol et
 // le trait corail du mot choisi. Tout glisse dans le même sens, celui du parcours : le corail sort de l'ancien mot du
@@ -17,39 +17,29 @@
     media: 'Vos clients vous cherchent en ligne avant de vous appeler. Nous construisons le site qu’ils trouvent et les films qui leur donnent envie de vous écrire.',
     machine: 'Une partie de vos journées part en saisies, en relances et en copier-coller. Nous construisons les outils qui s’en chargent à votre place.',
   };
-  // « Ensuite » : le mot suivant, puis le retour au premier
-  const NEXT = [['Ensuite,', 'vos médias'], ['Ensuite,', 'vos outils'], ['Revenir à', 'votre marque']];
   const NAME = ['Votre marque', 'Vos médias', 'Vos outils'];
-  const ARROW = '<svg class="o-phr__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg>';
-  // Au bout de la phrase : une flèche qui boucle (on recommence au premier mot)
-  const BACK = '<svg class="o-phr__arr o-phr__arr--back" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.2 9.5A7.5 7.5 0 1 1 4.5 13"/><path d="M4.6 4.8v4.9h4.9"/></svg>';
-  // Le pied : les trois étiquettes empilées dans la même case, le bouton prend la largeur de la plus longue et la flèche
-  // reste en place ; seule l'étiquette du volet affiché se voit (les autres sont cachées aux lecteurs d'écran). Les deux
-  // icônes sont empilées de même. index.html pose le même balisage avant le montage.
-  const LABELS = NEXT.map(([k, v], i) => `<span class="o-phr__next-l${i ? '' : ' is-on'}"${i ? ' aria-hidden="true"' : ''}><span class="o-phr__next-k">${k}</span> <span class="o-phr__next-v">${v}</span></span>`).join('');
   // Les trois traits d'un mot : filet de repos, filet d'encre du survol, trait corail
   const BARS = '<span class="o-u" aria-hidden="true"><i class="o-u__h"></i><i class="o-u__k"></i><i class="o-u__m"></i></span>';
-  const ICONS = `<span class="o-phr__ico"><span class="o-phr__ico-i is-on">${ARROW}</span><span class="o-phr__ico-i">${BACK}</span></span>`;
 
   OV.register({
     id: 'phrase',
     n: 2,
     name: 'La phrase',
     lesson: {
-      short: 'Le titre est une phrase ; ses trois mots se choisissent au clic, au clavier, d’un glissé ou par « Ensuite ».',
-      principle: 'Une seule phrase en grand : « Nous créons votre marque, vos médias et vos outils ». Chaque mot montre dessous ce qu’il recouvre. « Ensuite », au pied du volet, mène au mot suivant sans remonter.',
+      short: 'Le titre est une phrase ; ses trois mots se choisissent au clic, au clavier ou d’un glissé.',
+      principle: 'Une seule phrase en grand : « Nous créons votre marque, vos médias et vos outils ». Chaque mot montre dessous ce qu’il recouvre.',
       why: 'La section tient en un écran et se lit comme une réponse : on choisit le mot qui nous concerne. Le mouvement suit l’ordre de la phrase, de gauche à droite : on sait toujours où l’on est et ce qui vient après.',
       gesture: 'Le trait corail quitte l’ancien mot du côté du nouveau puis entre dans le nouveau : il semble voyager. Le texte sortant glisse à l’opposé, le nouveau arrive du côté du mot choisi, la situation d’abord, puis les livrables un à un. À l’arrivée de la section, les soulignés se tracent une fois : on comprend que les mots se choisissent.',
       details: [
-        'Quatre façons de changer de mot : cliquer un mot ; « Ensuite » au pied du volet (au bureau, il reste à la même place, on peut enchaîner les clics) ; les flèches gauche et droite sur un mot ; un glissé horizontal au téléphone.',
-        'Hauteur fixe au bureau : rien ne saute. Au téléphone, la hauteur suit le volet en douceur et, après « Ensuite », la page remonte au début de la phrase si elle était sortie de l’écran.',
+        'Trois façons de changer de mot : cliquer un mot ; les flèches gauche et droite sur un mot ; un glissé horizontal au téléphone.',
+        'Hauteur fixe au bureau : rien ne saute. Au téléphone, la hauteur suit le volet en douceur et, après un glissé, la page remonte au début de la phrase si elle était sortie de l’écran.',
         'Mots non choisis en gris de texte, soulignés d’un filet ; au survol, le mot passe à l’encre et un filet d’encre se trace sous lui, depuis le côté du pointeur.',
         'La situation et le premier livrable partagent la même ligne de base.',
         'Lecteurs d’écran : boutons à état, et une annonce discrète du mot choisi avec sa situation.',
         'Mouvements réduits : le changement est immédiat, sans tracé ni glissement.',
       ],
       content: 'Retirés à votre demande : la phrase sous le titre et le renvoi vers la méthode. Pour cette piste, chaque situation tient en deux phrases ; les précisions passent dans les livrables.',
-      validate: ['Les trois situations raccourcies.', '« Revenir à votre marque » au bout du troisième mot.', 'Le tracé des soulignés à l’arrivée.'],
+      validate: ['Les trois situations raccourcies.', 'Le tracé des soulignés à l’arrivée.'],
     },
     review: [
       { label: 'Votre marque', run: (slot) => slot.querySelector('[data-i="0"]')?.click() },
@@ -71,9 +61,6 @@
           <h2 class="o-phr__title" id="offre-titre"><span class="vh">${kit.esc(O.title)} : </span><span class="o-phr__l1">Nous créons votre <span class="o-nw">${w(F[0], 0)},</span></span> <span class="o-phr__l2">vos ${w(F[1], 1)} et vos <span class="o-nw">${w(F[2], 2)}.</span></span></h2>
           <div class="o-phr__stage">
             <div class="o-phr__panels">${panels}</div>
-            <div class="o-phr__foot">
-              <button class="o-phr__next" type="button" aria-controls="o-phr-p0 o-phr-p1 o-phr-p2"><span class="o-phr__next-t">${LABELS}</span>${ICONS}</button>
-            </div>
           </div>
           <p class="vh" aria-live="polite" data-say></p>
         </section>`;
@@ -83,7 +70,6 @@
       const words = [...root.querySelectorAll('.o-phr__w')];
       const pans = [...root.querySelectorAll('.o-phr__panel')];
       const box = root.querySelector('.o-phr__panels');
-      const next = root.querySelector('.o-phr__next');
       const say = root.querySelector('[data-say]');
       const stacked = matchMedia('(max-width: 960px)');
       root.classList.add('is-live');
@@ -201,63 +187,6 @@
       // Au téléphone, la boîte prend la hauteur du volet affiché (les volets sont empilés dans la même case)
       const fitBox = () => { box.style.height = stacked.matches ? `${pans[cur].getBoundingClientRect().height}px` : ''; }; // hauteur exacte, sans arrondi : rien ne bouge au montage
 
-      // « Ensuite » change d'étiquette. Les trois sont empilées dans la même case (la flèche ne bouge jamais) ; seuls les
-      // mots qui changent bougent (« Ensuite, » reste en place de « vos médias » à « vos outils ») : l'ancien s'efface en
-      // roulant dans le sens du parcours (en avant : vers le haut), le nouveau arrive en se défloutant, sans temps mort.
-      // L'icône ne change qu'au bout de la phrase : la flèche se fond en boucle sur place, en tournant.
-      const labs = [...next.querySelectorAll('.o-phr__next-l')];
-      const icos = [...next.querySelectorAll('.o-phr__ico-i')];
-      const icoOf = (i) => icos[i === 2 ? 1 : 0];
-      let shown = 0, lanims = [];
-      const settle = () => next.querySelectorAll('.is-moving').forEach((e) => e.classList.remove('is-moving'));
-      // La case des étiquettes a la largeur de la plus longue (le bouton ne change pas de taille) ; la flèche, elle, se
-      // tient à 14 px de l'étiquette affichée et glisse quand elle change.
-      const ico = next.querySelector('.o-phr__ico');
-      function hug(animate) {
-        const ws = labs.map((l) => l.getBoundingClientRect().width), max = Math.max(...ws);
-        if (!animate) { ico.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { ico.style.transition = ''; })); }
-        ico.style.transform = `translateX(${(ws[shown] - max).toFixed(1)}px)`;
-      }
-      function label(i, animate, dir = 1) {
-        if (i === shown) return;
-        lanims.forEach((x) => x.cancel());
-        lanims = [];
-        settle();
-        const a = labs[shown], b = labs[i], ia = icoOf(shown), ib = icoOf(i);
-        const sameK = NEXT[shown][0] === NEXT[i][0];
-        a.classList.remove('is-on'); a.setAttribute('aria-hidden', 'true');
-        b.classList.add('is-on'); b.removeAttribute('aria-hidden');
-        ia.classList.remove('is-on'); ib.classList.add('is-on');
-        shown = i;
-        hug(animate && !reduce.matches);
-        if (!animate || reduce.matches) return;
-        const s = dir < 0 ? -1 : 1;
-        const OUT = { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'both' };
-        const IN = { duration: 560, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' };
-        const out = (el, delay) => lanims.push(el.animate(
-          [{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateY(${-0.42 * s}em)`, filter: 'blur(3px)' }], { ...OUT, delay }));
-        const inn = (el, delay) => lanims.push(el.animate(
-          [{ opacity: 0, transform: `translateY(${0.5 * s}em)`, filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { ...IN, delay }));
-        const [ak, av] = a.children, [bk, bv] = b.children;
-        a.classList.add('is-moving');
-        if (sameK) lanims.push(ak.animate({ opacity: [0, 0] }, { duration: 1, fill: 'forwards' })); // le même mot, déjà à sa place
-        else { out(ak, 0); inn(bk, 70); }
-        out(av, sameK ? 0 : 30);
-        inn(bv, sameK ? 70 : 110);
-        if (ia !== ib) {
-          ia.classList.add('is-moving');
-          lanims.push(ia.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `rotate(${-45 * s}deg) scale(.6)` }], { ...OUT, delay: 0 }));
-          lanims.push(ib.animate([{ opacity: 0, transform: `rotate(${60 * s}deg) scale(.6)` }, { opacity: 1, transform: 'none' }], { ...IN, duration: 640, delay: 90 }));
-        }
-        const mine = lanims;
-        Promise.all(mine.map((x) => x.finished)).then(() => {
-          if (mine !== lanims) return;
-          mine.forEach((x) => x.cancel());
-          lanims = [];
-          settle();
-        }, () => {});
-      }
-
       function go(i, how) {
         i = (i + 3) % 3;
         if (i === cur) return;
@@ -283,7 +212,7 @@
         cur = i;
         sync();
         if (!reduce.matches) {
-          // Tout va dans le sens du parcours, comme les traits et l'étiquette de « Ensuite » : en avant, l'ancien texte
+          // Tout va dans le sens du parcours, comme les traits : en avant, l'ancien texte
           // s'efface vers le haut et le nouveau monte ; en arrière, l'inverse.
           const OUT = 'cubic-bezier(.4, 0, 1, 1)', IN = 'cubic-bezier(.16, 1, .3, 1)';
           const rise = (stacked.matches ? 12 : 18) * dir;
@@ -321,10 +250,9 @@
           }, () => {});
         }
         fitBox();
-        label(i, how !== 'init', dir);
         say.textContent = `${NAME[i]} : ${LEDE[F[i].id]}`;
-        // Après « Ensuite » ou un glissé, si la phrase est sortie de l'écran par le haut, on y remonte
-        if (how === 'next' || how === 'swipe') {
+        // Après un glissé, si la phrase est sortie de l'écran par le haut, on y remonte
+        if (how === 'swipe') {
           const r = title.getBoundingClientRect();
           if (r.top < 0) scrollTo({ top: scrollY + r.top - (innerWidth < 600 ? 80 : 104), behavior: reduce.matches ? 'instant' : 'smooth' });
         }
@@ -344,7 +272,6 @@
           go(j, 'key'); words[j].focus();
         });
       });
-      next.addEventListener('click', () => go(cur + 1, 'next'));
 
       // Glissé horizontal au doigt sur les volets (le défilement vertical reste natif : touch-action: pan-y)
       let sx = 0, sy = 0, pid = null;
@@ -395,11 +322,9 @@
 
       sync();
       fitBox();
-      hug(false);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => hug(false));
       fit();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-      const ro = new ResizeObserver(() => { fitBox(); hug(false); fit(); });
+      const ro = new ResizeObserver(() => { fitBox(); fit(); });
       ro.observe(title);
       pans.forEach((p) => ro.observe(p));
       const onMq = () => fitBox();

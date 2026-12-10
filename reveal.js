@@ -26,7 +26,6 @@
     ['.o-phr__title', 'kinetic'],
     ['#o-phr-p0 > .o-phr__lede', 'rise'],
     ['#o-phr-p0 > .o-phr__items > li', 'rise'],
-    ['.o-phr__foot', 'rise'],
     ['.pied__title', 'kinetic'],
     ['.pied__text', 'rise'],
     ['.pied__mail', 'rise'],
@@ -155,7 +154,7 @@
       show([...pending].filter((el) => phr.contains(el)));
     };
     ['click', 'keydown', 'pointerup'].forEach((t) => phr.addEventListener(t, (e) => {
-      if (e.target.closest('.o-phr__w, .o-phr__next, .o-phr__panels')) seen();
+      if (e.target.closest('.o-phr__w, .o-phr__panels')) seen();
     }, true));
   }
 

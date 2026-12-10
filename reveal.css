@@ -80,7 +80,7 @@
     .pied__title, .pied__text, .pied__mail, .pied__foot
   ):not(.rv-in),
   .rv .o-phr:not(.rv-seen) :is(
-    .o-phr__title, #o-phr-p0 > .o-phr__lede, #o-phr-p0 > .o-phr__items > li, .o-phr__foot
+    .o-phr__title, #o-phr-p0 > .o-phr__lede, #o-phr-p0 > .o-phr__items > li
   ):not(.rv-in) { opacity: 0; } /* .rv-seen : un mot choisi avant la fin des apparitions, toute la section est là */
   .rv .proj__media:not(.rv-in), .rv .pj__cap:not(.rv-in),
   .rv .pied__art:not(.rv-in) > span { clip-path: inset(0 0 100% 0); }

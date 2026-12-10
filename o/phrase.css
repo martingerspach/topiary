@@ -1,6 +1,6 @@
 /* Piste 2 « La phrase », version 2 : la phrase-titre dont les trois noms se choisissent, un volet par mot.
    Mise en page : la phrase sur deux lignes au bureau ; dessous, la situation à gauche et les livrables à droite, sur la
-   même ligne de base ; « Ensuite » au pied de la colonne de gauche, à une place fixe. */
+   même ligne de base. */
 .o-phr {
   --o-gap: clamp(24px, 5vw, 96px);
   --o-hair: color-mix(in oklab, var(--ink) 26%, var(--paper));   /* filet des mots non choisis */
@@ -91,10 +91,9 @@
 /* Sans script : les trois familles l'une sous l'autre */
 html:not(.js) .o-phr:not(.is-live) .o-phr__panel { grid-area: auto; }
 html:not(.js) .o-phr:not(.is-live) .o-phr__panel + .o-phr__panel { margin-top: 64px; }
-html:not(.js) .o-phr:not(.is-live) .o-phr__foot { display: none; }
 
 .o-phr__lede {
-  margin: 0; padding-bottom: 104px; /* la place de « Ensuite », sous la situation */
+  margin: 0;
   max-width: 19em;
   font-size: clamp(22px, 1rem + .75vw, 29px); line-height: 1.36; letter-spacing: -0.012em;
   text-wrap: pretty;
@@ -110,53 +109,17 @@ html:not(.js) .o-phr:not(.is-live) .o-phr__foot { display: none; }
 .o-phr__items .o-it { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
 .o-phr__items .o-id { font-size: 17px; color: var(--ink-2); text-wrap: pretty; }
 
-/* ---------- « Ensuite » : au pied de la colonne de gauche, à une place fixe ---------- */
-.o-phr__foot { grid-column: 1; grid-row: 1; align-self: end; justify-self: start; position: relative; z-index: 1; }
-.o-phr__next {
-  display: inline-flex; align-items: center; gap: 14px;
-  min-height: 48px; margin: 0 0 -10px -2px; padding: 0 2px;
-  border: 0; background: none; color: var(--ink);
-  font: inherit; font-size: clamp(19px, 1rem + .3vw, 22px); letter-spacing: -0.01em;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-/* Les trois étiquettes dans la même case (o/phrase.js) : la case a la largeur de la plus longue, la flèche ne bouge pas
-   d'un mot à l'autre. Seule l'étiquette affichée se voit, sauf pendant le passage de l'une à l'autre (.is-moving). */
-.o-phr__next-t { display: inline-grid; text-align: start; } /* un bouton centre son texte : chaque étiquette part du bord gauche */
-.o-phr__next-l { grid-area: 1 / 1; justify-self: start; } /* chaque étiquette à sa largeur : la flèche se règle dessus (o/phrase.js, hug) */
-.o-phr__next-k, .o-phr__next-v { display: inline-block; }
-.o-phr__next-l:not(.is-on, .is-moving), .o-phr__ico-i:not(.is-on, .is-moving) { visibility: hidden; }
-.o-phr__ico { position: relative; width: 22px; height: 22px; flex: none; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
-.o-phr__ico-i { position: absolute; inset: 0; }
-.o-phr__ico .o-phr__arr { display: block; }
-.o-phr__next-k { color: var(--ink-2); }
-.o-phr__next-v { position: relative; font-weight: 500; }
-/* Le souligné de « Ensuite » : même geste que les mots de la phrase, il entre par la gauche et sort par la droite */
-.o-phr__next-v::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px;
-  background: currentColor; transform: scaleX(0); transform-origin: right center;
-  transition: transform .5s cubic-bezier(.65, 0, .25, 1);
-}
-.o-phr__arr { width: 22px; height: 22px; flex: none; transform-origin: 50% 50%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s var(--ease); }
-@media (hover: hover) {
-  .o-phr__next:hover .o-phr__next-v::after { transform: scaleX(1); transform-origin: left center; }
-  .o-phr__next:hover .o-phr__arr { transform: translateX(4px); }
-  .o-phr__next:hover .o-phr__arr--back { transform: rotate(-40deg); }
-}
-.o-phr__next:focus-visible { outline-offset: 4px; }
-
 /* ---------- Téléphone et tablette : une colonne, la hauteur suit le volet ---------- */
 @media (max-width: 960px) {
   .o-phr__stage { grid-template-columns: minmax(0, 1fr); }
   .o-phr__panel { grid-template-columns: minmax(0, 1fr); }
-  .o-phr__lede { padding-bottom: 0; }
   .o-phr.is-live .o-phr__panels { overflow: visible clip; transition: height .46s cubic-bezier(.22, .7, .18, 1); }
   /* Avant le montage, seul le volet affiché prend sa place, comme après (le script règle ensuite la hauteur) */
   .js .o-phr:not(.is-live) .o-phr__panel:not(.is-on) { display: none; }
-  .o-phr__foot { grid-row: 2; align-self: start; margin-top: 30px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .o-phr__w::before, .o-phr__w::after, .o-phr__panels, .o-phr__ico, .o-phr__next-v::after { transition: none !important; }
+  .o-phr__w::before, .o-phr__w::after, .o-phr__panels { transition: none !important; }
 }
 @media (forced-colors: active) {
   .o-phr__w::after { background: CanvasText; }
