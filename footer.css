@@ -40,6 +40,38 @@
 .pied__link { display: inline-block; padding-block: 2px; color: inherit; text-decoration: none; text-underline-offset: 4px; }
 .pied__link:hover { text-decoration: underline; }
 
+/* ---------- La surbrillance des liens (footer.js) ----------
+   Une pastille à peine teintée de l'accent, derrière le lien survolé ; elle glisse d'un lien à l'autre du même groupe.
+   Trois pièces (deux bouts arrondis, un milieu étiré) : elle change de largeur par transform seulement. Elle remplace
+   le souligné, qui reste le repli sans script et en contrastes élevés. */
+.pied { --hl: color-mix(in oklab, var(--accent) 20%, var(--paper)); }
+.has-hl { position: relative; isolation: isolate; }
+.hl {
+  --glide: cubic-bezier(.22, 1, .36, 1);
+  position: absolute; left: 0; top: 0; z-index: -1;
+  width: 100%; height: 30px; margin: 0; padding: 0; list-style: none;
+  pointer-events: none;
+  opacity: 0; transform: scale(.97);
+  transition: opacity .34s cubic-bezier(.4, 0, .2, 1), transform .38s var(--glide);
+}
+.hl.is-on { opacity: 1; transform: none; transition-duration: .2s, .42s; }
+.hl > span {
+  position: absolute; left: 0; top: 0; height: 100%;
+  background: var(--hl);
+  transition: transform .46s var(--glide);
+}
+.hl__l, .hl__r { width: 7px; }
+.hl__l { border-radius: 7px 0 0 7px; }
+.hl__r { border-radius: 0 7px 7px 0; }
+.hl__m { width: 100px; transform-origin: 0 0; }
+.hl.is-snap, .hl.is-snap > span { transition: none; }
+.has-hl a:hover, .has-hl a:focus-visible { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .hl, .hl > span { transition: none; } }
+@media (forced-colors: active) {
+  .hl { display: none; }
+  .has-hl a:hover, .has-hl a:focus-visible { text-decoration: underline; }
+}
+
 /* ---------- L'orbite des réseaux ----------
    Trois couches dans une boîte fixe : un canevas pour le fond (ombres portées et arrière de l'anneau), les deux icônes,
    un canevas pour l'avant de l'anneau. footer.js dessine l'anneau en dégradé de profondeur et place les icônes à chaque

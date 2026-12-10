@@ -119,12 +119,17 @@ a { color: inherit; }
   border-radius: var(--r-capsule);
   background: var(--paper);
 }
-.hero__lines { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero__lines {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  /* le tracé s'estompe vers le haut de la capsule */
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / .2), #000 70%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / .2), #000 70%);
+}
 /* Le trait médian descend du haut de la capsule et s'efface avant le point du « i » (--axis-end et --axis-fade posés par v4.js),
    sur une courbe smootherstep en onze paliers pour qu'aucune marche ne se voie. */
 .hero__axis {
   position: absolute; left: 50%; left: round(down, 50%, 1px); top: 0; bottom: 0; /* sur un pixel entier : un trait net */
-  width: 1px;
+  width: var(--trace-w);
   background: var(--trace);
   --a0: calc(var(--axis-end, 100%) - var(--axis-fade, 0px));
   --ag: linear-gradient(to bottom,
@@ -166,14 +171,15 @@ a { color: inherit; }
    sur l'axe, un peu au-dessus du chapeau, et il rejoint les deux bords à la hauteur d'x du grand mot (centre et rayon
    calculés par v4.js : --dome-cy, --dome-r). Les deux s'interrompent autour des lignes du chapeau. À l'ouverture, l'axe se trace de haut en bas, puis
    l'arc part de son sommet vers les deux bords (reveal.css). */
-.hero__card { --trace: color-mix(in oklab, var(--ink) 15%, transparent); }
+.hero__card { --trace: var(--accent); --trace-w: 1.5px; } /* le corail de la marque (2026-12-11) */
+@media (max-resolution: 1.49dppx) { .hero__card { --trace-w: 2px; } } /* écran simple : un trait d'un pixel et demi serait flou ou réduit à un pixel */
 .hero__trace { position: absolute; inset: 0; } /* v4.js y découpe les lignes du chapeau : le tracé s'interrompt autour du texte */
 .hero__card[data-sig]:not([data-sig="calque"]):not([data-sig="buis"]) .hero__axis,
 .hero__card[data-sig]:not([data-sig="calque"]):not([data-sig="buis"]) .hero__dome { display: none; }
 .hero__dome {
   position: absolute; left: 50%; top: var(--dome-cy, 100%);
   width: calc(2 * var(--dome-r, (50% + 60px))); aspect-ratio: 1; box-sizing: border-box;
-  border: 1px solid var(--trace); border-radius: 50%;
+  border: var(--trace-w) solid var(--trace); border-radius: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
   transition: opacity .7s var(--ease);

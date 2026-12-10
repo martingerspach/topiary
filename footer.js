@@ -242,3 +242,57 @@
 
   reduce.addEventListener('change', () => { if (reduce.matches) still(); else { scrollTargets(); wake(); } });
 })();
+
+// La surbrillance des liens du pied (2026-12-11) : une pastille à peine teintée de l'accent se pose derrière le lien
+// survolé et glisse d'un lien à l'autre du même groupe (les renvois, les mentions, l'adresse), comme la pastille du menu
+// (header.js). Elle apparaît sur place, s'efface sur place, suit le focus au clavier. En trois pièces (deux bouts
+// arrondis, un milieu étiré) : elle change de largeur par transform seulement. Sans script, le souligné d'origine.
+(() => {
+  const R = 7, M = 100; // rayon des bouts, largeur de base du milieu (footer.css)
+  function highlight(group) {
+    if (!group.querySelector('a')) return;
+    const c = document.createElement(group.tagName === 'UL' ? 'li' : 'span');
+    c.className = 'hl';
+    c.setAttribute('aria-hidden', 'true');
+    for (const k of ['l', 'm', 'r']) { const s = document.createElement('span'); s.className = `hl__${k}`; c.append(s); }
+    group.prepend(c);
+    group.classList.add('has-hl');
+    const [l, m, r] = c.children;
+    let on = false, offAt = -1e9, h0 = -1, cur = null;
+
+    function go(a, instant) {
+      const g = group.getBoundingClientRect(), b = a.getBoundingClientRect(), fs = parseFloat(getComputedStyle(a).fontSize);
+      // la pastille déborde un peu du texte, sur des pixels entiers ; sa hauteur tient au corps du texte
+      const px = Math.round(Math.min(12, Math.max(7, fs * 0.3))), h = Math.round(Math.max(b.height, fs * 1.42));
+      const x = Math.round(b.left - g.left) - px, w = Math.round(b.width) + 2 * px, y = Math.round(b.top - g.top - (h - b.height) / 2);
+      const snap = instant || (!on && performance.now() - offAt > 340);
+      if (snap) c.classList.add('is-snap');
+      if (h !== h0) { c.style.height = `${h}px`; h0 = h; }
+      l.style.transform = `translate3d(${x}px,${y}px,0)`;
+      r.style.transform = `translate3d(${x + w - R}px,${y}px,0)`;
+      m.style.transform = `translate3d(${x + R - 1}px,${y}px,0) scaleX(${((w - 2 * R + 2) / M).toFixed(4)})`;
+      c.style.transformOrigin = `${x + w / 2}px ${y + h / 2}px`;
+      if (snap) { void getComputedStyle(c).opacity; c.classList.remove('is-snap'); }
+      c.classList.add('is-on');
+      on = true;
+      cur = a;
+    }
+    function off() {
+      if (!on) return;
+      c.classList.remove('is-on');
+      on = false;
+      cur = null;
+      offAt = performance.now();
+    }
+    new ResizeObserver(() => { if (cur) go(cur, true); }).observe(group);
+    group.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const a = e.target.closest('a');
+      if (a && group.contains(a)) go(a); // entre deux liens : la pastille attend sur le dernier
+    });
+    group.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') off(); });
+    group.addEventListener('focusin', (e) => { if (e.target.matches('a:focus-visible')) go(e.target); });
+    group.addEventListener('focusout', (e) => { if (!group.contains(e.relatedTarget) && !group.matches(':hover')) off(); });
+  }
+  document.querySelectorAll('.pied__nav, .pied__laws, .pied__mail').forEach(highlight);
+})();
