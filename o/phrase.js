@@ -2,8 +2,11 @@
 // Ses trois noms sont des boutons à état. Chacun montre dessous ce qu'il recouvre : la situation du client, puis les
 // livrables. On passe d'un mot à l'autre de quatre façons : cliquer un mot, « Ensuite » au pied du volet (il ne bouge
 // pas au bureau), les flèches du clavier sur un mot, un glissé horizontal au doigt.
-// Le mouvement suit l'ordre de la phrase : le trait corail quitte l'ancien mot par le côté du nouveau et y entre par le
-// côté opposé ; le texte sortant part à l'opposé, le texte entrant arrive du côté du mot choisi, situation puis livrables.
+// Le mouvement suit l'ordre de la phrase : le trait corail quitte l'ancien mot par le côté du nouveau et entre dans le
+// nouveau par le côté opposé, en ondulant, puis se pose (vague.js : le même trait que le survol des liens).
+// Les volets (2026-12-10) : l'ancien texte s'efface sur place ; la situation arrive ligne par ligne, chaque ligne montant
+// derrière son bord, puis les livrables un à un, leur filet se traçant de gauche à droite. Un clic pendant un changement
+// ne fait rien sauter : les traits sont des ressorts, et le volet interrompu cède aussitôt la place.
 (function () {
   // Situations raccourcies pour cette piste : deux phrases, les précisions sont dans les livrables
   const LEDE = {
@@ -64,7 +67,7 @@
           <div class="o-phr__stage">
             <div class="o-phr__panels">${panels}</div>
             <div class="o-phr__foot">
-              <button class="o-phr__next" type="button" aria-controls="o-phr-p0 o-phr-p1 o-phr-p2"><span class="o-phr__next-t">${LABELS}</span>${ICONS}</button>
+              <button class="o-phr__next" type="button" aria-controls="o-phr-p0 o-phr-p1 o-phr-p2" data-vague=".o-phr__next-l.is-on .o-phr__next-v"><span class="o-phr__next-t">${LABELS}</span>${ICONS}</button>
             </div>
           </div>
           <p class="vh" aria-live="polite" data-say></p>
@@ -80,8 +83,62 @@
       const stacked = matchMedia('(max-width: 960px)');
       root.classList.add('is-live');
 
-      let cur = 0, anims = [], timer = 0;
+      let cur = 0, anims = [], timer = 0, undo = [];
       const parts = (p) => [p.querySelector('.o-phr__lede'), ...p.querySelectorAll('.o-phr__items li')];
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+      // Les soulignés des trois mots : un filet de repos et un trait corail par mot, tracés par vague.js. Sans lui
+      // (script absent), les traits droits de phrase.css restent en place.
+      const V = window.TOPIARY_VAGUE;
+      const lambda = (fs) => clamp(fs * 0.62, 24, 58);
+      const lines = V ? words.map((b) => ({
+        hair: V.make(b, { cls: 'vague--hair', inset: 0.03, amp: (fs) => clamp(fs * 0.03, 1.6, 2.8), lambda }),
+        mark: V.make(b, { cls: 'vague--mark', inset: 0.03, amp: (fs) => clamp(fs * 0.042, 2, 4), lambda, calm: 5.2 }),
+      })) : null;
+      if (lines) root.classList.add('is-vague');
+      let ltimers = [];
+      const later = (fn, ms) => ltimers.push(setTimeout(fn, ms));
+      // L'état des traits pour le mot choisi i, venu du côté « dir » (1 : de la gauche vers la droite)
+      function underline(i, dir, animate) {
+        if (!lines) return;
+        ltimers.forEach(clearTimeout); ltimers = [];
+        const fromSide = dir > 0 ? 'left' : 'right', toSide = dir > 0 ? 'right' : 'left';
+        lines.forEach((L, k) => {
+          if (k === i) return;
+          if (L.mark.drawn) { L.mark.hide(k < i ? 'right' : 'left'); later(() => L.hair.show(k < i ? 'left' : 'right', false), animate ? 160 : 0); }
+          else L.hair.show('left', false);
+          L.hair.wave(false);
+        });
+        lines[i].hair.hide(toSide);
+        later(() => {
+          lines[i].mark.show(fromSide, animate);
+          if (animate) later(() => lines[i].mark.wave(false), 430);
+        }, animate ? 130 : 0);
+      }
+      // Au survol d'un mot qu'on peut choisir, son filet ondule
+      if (lines) words.forEach((b, i) => {
+        b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && i !== cur) lines[i].hair.wave(true); });
+        b.addEventListener('pointerleave', () => lines[i].hair.wave(false));
+      });
+
+      // Une situation découpée en lignes le temps de son arrivée (chaque ligne monte derrière son bord) ; le texte
+      // d'origine est remis ensuite, il se recompose librement si la fenêtre change.
+      const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      function splitLines(el) {
+        if (el.children.length) return null;
+        const html = el.innerHTML, ws = el.textContent.trim().split(/[ \t\r\n]+/);
+        el.innerHTML = ws.map((t) => `<span>${esc(t)}</span>`).join(' ');
+        const rows = [];
+        let y = null;
+        for (const sp of el.children) {
+          const t = sp.offsetTop;
+          if (y === null || Math.abs(t - y) > 2) { rows.push([]); y = t; }
+          rows[rows.length - 1].push(sp.textContent);
+        }
+        el.innerHTML = rows.map((r) => `<span class="o-ln"><span class="o-ln__i">${esc(r.join(' '))}</span></span>`).join(' ');
+        undo.push(() => { el.innerHTML = html; });
+        return [...el.querySelectorAll('.o-ln__i')];
+      }
       const sync = () => pans.forEach((p, i) => { const on = i === cur; p.inert = !on; p.setAttribute('aria-hidden', String(!on)); });
       // Au téléphone, la boîte prend la hauteur du volet affiché (les volets sont empilés dans la même case)
       const fitBox = () => { box.style.height = stacked.matches ? `${pans[cur].getBoundingClientRect().height}px` : ''; }; // hauteur exacte, sans arrondi : rien ne bouge au montage
@@ -95,6 +152,14 @@
       const icoOf = (i) => icos[i === 2 ? 1 : 0];
       let shown = 0, lanims = [];
       const settle = () => next.querySelectorAll('.is-moving').forEach((e) => e.classList.remove('is-moving'));
+      // La case des étiquettes a la largeur de la plus longue (le bouton ne change pas de taille) ; la flèche, elle, se
+      // tient à 14 px de l'étiquette affichée et glisse quand elle change.
+      const ico = next.querySelector('.o-phr__ico');
+      function hug(animate) {
+        const ws = labs.map((l) => l.getBoundingClientRect().width), max = Math.max(...ws);
+        if (!animate) { ico.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { ico.style.transition = ''; })); }
+        ico.style.transform = `translateX(${(ws[shown] - max).toFixed(1)}px)`;
+      }
       function label(i, animate, dir = 1) {
         if (i === shown) return;
         lanims.forEach((x) => x.cancel());
@@ -106,6 +171,8 @@
         b.classList.add('is-on'); b.removeAttribute('aria-hidden');
         ia.classList.remove('is-on'); ib.classList.add('is-on');
         shown = i;
+        hug(animate && !reduce.matches);
+        if (V) V.refresh(next);
         if (!animate || reduce.matches) return;
         const s = dir < 0 ? -1 : 1;
         const OUT = { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'both' };
@@ -144,8 +211,12 @@
         words[i].style.setProperty('--o', dir > 0 ? 'left' : 'right');
         words[cur].setAttribute('aria-pressed', 'false');
         words[i].setAttribute('aria-pressed', 'true');
-        // Volets : on arrête un changement en cours, puis l'ancien sort et le nouveau entre
+        underline(i, dir, !reduce.matches);
+        // Volets : un changement en cours s'arrête net (son volet cède la place sans rejouer de sortie), sinon l'ancien
+        // s'efface sur place ; puis le nouveau entre
+        const busy = anims.length > 0;
         anims.forEach((a) => a.cancel()); anims = [];
+        undo.forEach((f) => f()); undo = [];
         clearTimeout(timer);
         pans.forEach((p) => p.classList.remove('is-leaving'));
         from.classList.remove('is-on');
@@ -153,18 +224,40 @@
         cur = i;
         sync();
         if (!reduce.matches) {
-          // Course du texte : plus courte au téléphone, où la marge de la capsule n'est que de 24 px
-          const run = stacked.matches ? [10, 16] : [20, 36];
-          from.classList.add('is-leaving');
-          parts(from).forEach((el) => anims.push(el.animate(
-            [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * run[0]}px)` }],
-            { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' })));
-          parts(to).forEach((el, k) => anims.push(el.animate(
-            [{ opacity: 0, transform: `translateX(${dir * run[1]}px)` }, { opacity: 1, transform: 'none' }],
-            { duration: 680, delay: 150 + k * 55, easing: 'cubic-bezier(.16,.84,.24,1)', fill: 'both' })));
+          const OUT = 'cubic-bezier(.4, 0, 1, 1)', IN = 'cubic-bezier(.16, 1, .3, 1)';
+          const rise = stacked.matches ? 12 : 18;
+          let t0 = 0;
+          if (!busy) {
+            from.classList.add('is-leaving');
+            parts(from).forEach((el) => anims.push(el.animate(
+              [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }],
+              { duration: 170, easing: OUT, fill: 'both' })));
+            timer = setTimeout(() => from.classList.remove('is-leaving'), 180);
+            t0 = 120;
+          }
+          // la situation, ligne par ligne
+          const lede = to.querySelector('.o-phr__lede');
+          const rows = splitLines(lede) || [lede];
+          rows.forEach((el, k) => anims.push(el.animate(
+            [{ opacity: 0, transform: 'translateY(105%)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }],
+            { duration: 780, delay: t0 + k * 62, easing: IN, fill: 'backwards' })));
+          // les livrables, un à un, leur filet se trace
+          [...to.querySelectorAll('.o-phr__items li')].forEach((el, k) => {
+            const delay = t0 + 90 + k * 68;
+            anims.push(el.animate(
+              [{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: 'none' }],
+              { duration: 760, delay, easing: IN, fill: 'backwards' }));
+            try {
+              anims.push(el.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }],
+                { duration: 980, delay: delay + 40, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'backwards', pseudoElement: '::after' }));
+            } catch (e) { /* pseudoElement non pris en charge : le filet est là d'emblée */ }
+          });
           const mine = anims;
-          timer = setTimeout(() => from.classList.remove('is-leaving'), 210);
-          Promise.all(mine.map((a) => a.finished)).then(() => { if (mine === anims) { mine.forEach((a) => a.cancel()); anims = []; } }, () => {});
+          Promise.all(mine.map((a) => a.finished)).then(() => {
+            if (mine !== anims) return;
+            mine.forEach((a) => a.cancel()); anims = [];
+            undo.forEach((f) => f()); undo = [];
+          }, () => {});
         }
         fitBox();
         label(i, how !== 'init', dir);
@@ -210,6 +303,17 @@
       function arrive() {
         words.forEach((x) => x.style.removeProperty('--o'));
         root.classList.remove('is-seen', 'is-arriving');
+        if (lines) {
+          // le corail d'abord, en ondulant, puis les deux filets
+          ltimers.forEach(clearTimeout); ltimers = [];
+          lines.forEach((L) => { L.mark.snap(false); L.hair.snap(false); });
+          root.classList.add('is-seen');
+          if (reduce.matches) { lines.forEach((L, k) => (k === cur ? L.mark : L.hair).snap(true)); return; }
+          later(() => { lines[cur].mark.show('left', true); later(() => lines[cur].mark.wave(false), 520); }, 120);
+          let n = 0;
+          lines.forEach((L, k) => { if (k !== cur) later(() => L.hair.show('left', false), 420 + 160 * n++); });
+          return;
+        }
         if (reduce.matches) { root.classList.add('is-seen'); return; }
         void root.offsetWidth;
         root.classList.add('is-arriving');
@@ -224,11 +328,14 @@
 
       sync();
       fitBox();
-      const ro = new ResizeObserver(() => fitBox());
+      hug(false);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => hug(false));
+      const ro = new ResizeObserver(() => { fitBox(); hug(false); if (lines) lines.forEach((L) => { L.hair.refit(); L.mark.refit(); }); });
+      ro.observe(title);
       pans.forEach((p) => ro.observe(p));
       const onMq = () => fitBox();
       stacked.addEventListener('change', onMq);
-      return () => { io.disconnect(); ro.disconnect(); stacked.removeEventListener('change', onMq); anims.forEach((a) => a.cancel()); clearTimeout(timer); };
+      return () => { io.disconnect(); ro.disconnect(); stacked.removeEventListener('change', onMq); anims.forEach((a) => a.cancel()); clearTimeout(timer); ltimers.forEach(clearTimeout); if (lines) lines.forEach((L) => { L.hair.destroy(); L.mark.destroy(); }); };
     },
   });
 })();

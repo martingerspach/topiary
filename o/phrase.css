@@ -50,6 +50,17 @@
 }
 .o-phr__w:focus-visible { outline-offset: 4px; border-radius: 4px; }
 
+/* Avec vague.js, les deux traits sont des tracés qui peuvent onduler (o/phrase.js) : le filet ondule au survol d'un mot
+   à choisir, le corail arrive en ondulant puis se pose. Les traits droits ci-dessus restent le repli sans ce script. */
+.o-phr.is-vague .o-phr__w::before, .o-phr.is-vague .o-phr__w::after { display: none; }
+.o-phr__w .vague path { transition: stroke .45s var(--ease); }
+.o-phr__w .vague--hair { --vague: var(--o-hair); --vague-w: max(1.5px, .022em); --vague-y: .04em; }
+.o-phr__w .vague--mark { --vague: var(--accent); --vague-w: max(3px, .068em); --vague-y: .03em; }
+@media (hover: hover) {
+  .o-phr__w:not([aria-pressed="true"]):hover .vague--hair { --vague: var(--ink); }
+}
+.o-phr__w:active:not([aria-pressed="true"]) { color: var(--ink); }
+
 /* L'arrivée : avant d'être vus, les soulignés sont rentrés ; ils se tracent de gauche à droite, le corail d'abord */
 /* « Vivante » : montée par le script (.is-live), ou annoncée par la page avant le montage (html.js, posé en tête de
    index.html) ; la section statique prend alors la mise en page de la section montée : rien ne saute au montage. */
@@ -84,7 +95,12 @@ html:not(.js) .o-phr:not(.is-live) .o-phr__foot { display: none; }
   text-wrap: pretty;
 }
 .o-phr__items { list-style: none; margin: 0; padding: 0; }
-.o-phr__items li { display: grid; gap: 3px; padding-block: 0 17px; border-bottom: 1px solid var(--line); }
+.o-phr__items li { position: relative; display: grid; gap: 3px; padding-block: 0 18px; }
+/* Le filet sous chaque livrable : un trait à part, qui se trace de gauche à droite quand le volet entre (o/phrase.js) */
+.o-phr__items li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform-origin: left center; }
+/* Une ligne de la situation, le temps de son arrivée : elle monte derrière le bord de sa boîte */
+.o-ln { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.16em; }
+.o-ln__i { display: inline-block; will-change: transform; }
 .o-phr__items li + li { padding-top: 17px; }
 .o-phr__items .o-it { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
 .o-phr__items .o-id { font-size: 17px; color: var(--ink-2); text-wrap: pretty; }
@@ -104,7 +120,7 @@ html:not(.js) .o-phr:not(.is-live) .o-phr__foot { display: none; }
 .o-phr__next-l { grid-area: 1 / 1; }
 .o-phr__next-k, .o-phr__next-v { display: inline-block; }
 .o-phr__next-l:not(.is-on, .is-moving), .o-phr__ico-i:not(.is-on, .is-moving) { visibility: hidden; }
-.o-phr__ico { position: relative; width: 22px; height: 22px; flex: none; }
+.o-phr__ico { position: relative; width: 22px; height: 22px; flex: none; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
 .o-phr__ico-i { position: absolute; inset: 0; }
 .o-phr__ico .o-phr__arr { display: block; }
 .o-phr__next-k { color: var(--ink-2); }
@@ -133,11 +149,14 @@ html:not(.js) .o-phr:not(.is-live) .o-phr__foot { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .o-phr__w::before, .o-phr__w::after, .o-phr__panels { transition: none !important; }
+  .o-phr__w::before, .o-phr__w::after, .o-phr__panels, .o-phr__ico, .o-phr__w .vague path { transition: none !important; }
 }
 @media (forced-colors: active) {
   .o-phr__w::after { background: CanvasText; }
   .o-phr__w::before { background: GrayText; }
+  .o-phr__items li::after { background: CanvasText; }
+  .o-phr__w .vague--mark { --vague: CanvasText; }
+  .o-phr__w .vague--hair { --vague: GrayText; }
 }
 
 /* Mots composés insécables (Onest n'a pas de trait d'union insécable) ; venait de la feuille du banc (offres.css). */

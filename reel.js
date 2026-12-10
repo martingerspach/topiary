@@ -327,6 +327,11 @@
   uniform float uT, uLayer, uUnit, uGap; // uGap : 1 entre deux images qui se suivent, 2 ou 3 si le lecteur en a sauté
   uniform vec4 uM;   // a - 1, b, c, d - 1
   uniform vec2 uMt;  // e, f
+  // Le capot du portable est un plan suivi image par image (les coins du verre) : son mouvement est connu exactement.
+  // uSOn : le plan est suivi dans les deux images ; uSTi : px de l'image intermédiaire -> repère du verre (0 à 1) ;
+  // uSA, uSB : repère du verre -> px de l'image d'avant et de l'image d'après.
+  uniform float uSOn;
+  uniform mat3 uSTi, uSA, uSB;
   vec2 flow(vec2 q) {
     vec2 c = q - 0.5;
     vec2 g = (texture(uFlow, vec3(q, uLayer)).rg * 255.0 - 128.0) * uUnit;
@@ -338,11 +343,24 @@
     vec2 f = flow(P);
     f = flow(P - uT * f);
     vec2 p0 = P - uT * f, p1 = p0 + flow(p0);
+    // Sur le capot du portable, chaque point est lu au même endroit du verre dans les deux images : l'affichage de
+    // l'écran reste net entre deux images du film (suivi par la grille des haies, il se dédoublait et scintillait).
+    // Le suivi s'efface en douceur autour du verre, sur un dixième de sa taille.
+    float scr = 0.0;
+    if (uSOn > 0.5) {
+      vec3 h = uSTi * vec3(P * vec2(${W}.0, ${H}.0) - 0.5, 1.0);
+      vec2 sv = h.xy / h.z;
+      vec2 e = max(-sv, sv - 1.0);
+      scr = step(1e-4, h.z) * (1.0 - smoothstep(0.03, 0.13, max(e.x, e.y)));
+      vec3 ha = uSA * vec3(sv, 1.0), hb = uSB * vec3(sv, 1.0);
+      p0 = mix(p0, (ha.xy / ha.z + 0.5) / vec2(${W}.0, ${H}.0), scr);
+      p1 = mix(p1, (hb.xy / hb.z + 0.5) / vec2(${W}.0, ${H}.0), scr);
+    }
     vec4 a = textureLod(uA, vec2(p0.x, 1.0 - p0.y), 0.0), b = textureLod(uB, vec2(p1.x, 1.0 - p1.y), 0.0);
     float w = uT;
     // là où les deux lectures ne se ressemblent pas (une haie qui en découvre une autre), on passe de l'une à l'autre
-    // plus vite : pas de double image
-    float k = smoothstep(0.10, 0.30, length(a.rgb - b.rgb));
+    // plus vite : pas de double image. Pas sur l'écran : ses fondus d'allumage se fondent à pas réguliers.
+    float k = smoothstep(0.10, 0.30, length(a.rgb - b.rgb)) * (1.0 - scr);
     w = mix(w, smoothstep(0.3, 0.7, w), k);
     // un point sorti du cadre dans l'une des deux images : l'autre seule
     float i0 = inside(p0), i1 = inside(p1);
@@ -917,6 +935,15 @@
     gl.uniform1f(m.u.uUnit, 1 / FLOW.unit);
     gl.uniform4f(m.u.uM, q[0], q[1], q[2], q[3]);
     gl.uniform2f(m.u.uMt, q[4], q[5]);
+    // Le capot du portable, quand son suivi couvre les deux images (images 108 à 156)
+    const sIn = (F) => SCR && F >= SCR.f0 && F < SCR.f0 + SCR.len;
+    if (sIn(A.F) && sIn(B.F) && B.F > A.F) {
+      const qa = scrQuad(A.F), qb = scrQuad(B.F), qt = qa.map((v, i) => v + (qb[i] - v) * t);
+      gl.uniform1f(m.u.uSOn, 1);
+      gl.uniformMatrix3fv(m.u.uSTi, false, cols(inv3(homog(qt))));
+      gl.uniformMatrix3fv(m.u.uSA, false, cols(homog(qa)));
+      gl.uniformMatrix3fv(m.u.uSB, false, cols(homog(qb)));
+    } else gl.uniform1f(m.u.uSOn, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
   }
