@@ -1,7 +1,7 @@
 // Topiary v4.2 : « Projets choisis », la rangée de capsules qui glisse (projets.css, 2026-12-10).
 // Au repos : trois cartes (deux en tablette, une au téléphone). La rangée fait une boucle
 // sans fin, vers la gauche comme vers la droite : chaque capsule est posée à sa place par un calcul modulo (aucun
-// clone, les neuf liens restent uniques), et celle qui sort d'un côté rentre de l'autre, hors de vue.
+// clone, les dix liens restent uniques), et celle qui sort d'un côté rentre de l'autre, hors de vue.
 // Le mouvement est un ressort à amortissement critique, intégré exactement : il garde la vitesse du geste au lâcher,
 // ne dépasse jamais sa cible et ne dépend pas de la cadence de l'écran.
 // Gestes : les deux boutons, glisser (souris, doigt, stylet), molette ou pavé à l'horizontale, flèches du clavier ;
