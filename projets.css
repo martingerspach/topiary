@@ -8,16 +8,25 @@
    téléphone, sur une seule rangée) ; la rangée glisse sans fin vers la gauche comme vers la droite (projets.js :
    boutons, glisser, molette horizontale, flèches du clavier). La fenêtre déborde de la grille d'une gouttière de chaque
    côté, avec un bord fondu : les capsules entrent et sortent sans arête, et rien ne dépasse au repos.
-   Sans script, la rangée défile nativement, avec des crans. */
+   Sans script, la rangée défile nativement, avec des crans.
+
+   v4.3 (2026-12-10) : la carte montre le hero de la landing et rien d'autre, au format de son premier écran (16:10,
+   fenêtre 1280 x 800), donc trois cartes plus larges par rangée (deux en tablette, une au téléphone). Quand le hero
+   est animé, la carte le joue : un film en boucle, qui part de l'image fixe, vit, puis rejoue l'arrivée de la page
+   (projets.js ne lit que les cartes visibles ; un bouton met tout en pause). Images et films :
+   node outils/topiary/heros-film.mjs puis node outils/topiary/heros-images.mjs (atelier). */
 .pj { padding-block: clamp(56px, 6.5vw, 112px); }
 
 .pj__wrap {
-  --v: 2; --g: 16px;
+  --v: 1; --g: 16px;
   position: relative;
   max-width: 1240px; margin: 0 auto;
 }
+@media (min-width: 600px) {
+  .pj__wrap { --v: 2; }
+}
 @media (min-width: 900px) {
-  .pj__wrap { --v: 4; --g: clamp(16px, 2.2vw, 32px); }
+  .pj__wrap { --v: 3; --g: clamp(16px, 2.2vw, 32px); }
 }
 /* La fenêtre : la grille, une gouttière de plus de chaque côté ; 10 px en haut et en bas pour l'anneau de focus */
 .pj__view {
@@ -51,7 +60,7 @@ html:not(.js) .pj__view {
 .pj__nav {
   --s: 36px;
   position: absolute; z-index: 2;
-  top: calc(var(--pj-w, 160px) * 2 / 3 - var(--s) / 2);
+  top: calc(var(--pj-w, 300px) * .3125 - var(--s) / 2);
   width: var(--s); height: var(--s); padding: 0;
   display: grid; place-items: center;
   border: 0; border-radius: 50%;
@@ -94,10 +103,10 @@ html:not(.js) .pj__view {
 }
 .pj__link:focus-visible { outline: none; }
 
-/* ---------- La capsule : une image 3:4, le hero de la landing en fenêtre 900 x 1200 ---------- */
+/* ---------- La carte : le premier écran de la landing (1280 x 800), en image puis en film ---------- */
 .pj__cap {
   position: relative; display: block;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 16 / 10;
   border-radius: var(--r-capsule);
   overflow: hidden;
   background: var(--chip);
@@ -110,14 +119,34 @@ html:not(.js) .pj__view {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent);
   pointer-events: none;
 }
-.pj__cap img {
+.pj__cap img, .pj__film {
   position: absolute; inset: 0;
   width: 100%; height: 100%; max-width: none;
   object-fit: cover; object-position: 50% 0;
   display: block;
-  transform-origin: 50% 30%;
-  transition: transform 1.4s var(--ease);
+  transform-origin: 50% 40%;
+  transition: transform 1.4s var(--ease), opacity .5s var(--ease);
 }
+/* Le film se pose sur l'image quand sa première image est peinte : c'est la même, rien ne saute */
+.pj__film { opacity: 0; pointer-events: none; }
+.pj__cap.is-film .pj__film { opacity: 1; }
+
+/* ---------- Pause des aperçus (WCAG 2.2.2) : sous la rangée, au bord droit, dans la marge basse de la section ---------- */
+.pj__pause {
+  position: absolute; right: 0; bottom: -50px; z-index: 2;
+  width: 44px; padding: 0;
+  color: var(--ink-2);
+  transition: background-color .5s var(--ease), color .5s var(--ease), opacity .7s var(--ease);
+}
+.pj__pause[hidden] { display: none; }
+/* sous 1230 px environ, la marge basse de la section est plus courte que le bouton : elle s'allonge quand il est là */
+.pj:has(.pj__pause:not([hidden])) { padding-bottom: max(80px, clamp(56px, 6.5vw, 112px)); }
+.pj__pause:hover { color: var(--ink); }
+.pj__pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.pj__pause .i-play { display: none; fill: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.pj__pause.is-paused .i-pause { display: none; }
+.pj__pause.is-paused .i-play { display: inline; }
+.rv .pj__wrap:not(:has(.pj__cap.rv-in)) .pj__pause { opacity: 0; }
 .pj__link:focus-visible .pj__cap { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* ---------- Le nom : le logo de la marque, et une flèche qui dit que l'on part sur son site ---------- */
@@ -140,11 +169,11 @@ html:not(.js) .pj__view {
   transition: transform .7s var(--ease), stroke .7s var(--ease);
 }
 @media (max-width: 899px) {
-  .pj__logo { --logo-k: .84; }
+  .pj__logo { --logo-k: .9; }
   .pj__link { gap: 14px; }
 }
 @media (max-width: 380px) {
-  .pj__logo { --logo-k: .74; }
+  .pj__logo { --logo-k: .84; }
 }
 
 /* ---------- Survol : l'image avance de 3 %, la flèche se lève ; mouvements réduits : la flèche fonce seulement ---------- */
@@ -152,11 +181,11 @@ html:not(.js) .pj__view {
   .pj__link:hover .pj__go { stroke: var(--ink); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .pj__link:hover .pj__cap img { transform: scale(1.03); }
+  .pj__link:hover .pj__cap :is(img, .pj__film) { transform: scale(1.025); }
   .pj__link:hover .pj__go { transform: translate(2px, -2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pj__cap img, .pj__go, .pj__nav, .pj__nav svg { transition: none; }
+  .pj__cap img, .pj__film, .pj__go, .pj__nav, .pj__nav svg, .pj__pause { transition: none; }
 }
 @media (forced-colors: active) {
   .pj__cap::after { box-shadow: none; border: 1px solid CanvasText; }

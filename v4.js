@@ -131,6 +131,40 @@
       dot: { x: sx + (iMid - minX) * k, y: base + ((dot.yTop + dot.yBot) / 2) * k, r: ((dot.yBot - dot.yTop) / 2) * k, top: base + dot.yTop * k },
       ...geometry(o),
     };
+    // Le tracé de construction (v4.css). L'arc : sommet sur l'axe, un dixième de capsule au-dessus du chapeau (jamais
+    // à plus de 0,62 demi-largeur au-dessus de la hauteur d'x : une capsule haute et étroite garde un arc, pas un
+    // cercle entier) ; il rejoint les deux bords de la capsule à la hauteur d'x du mot.
+    // Le tracé s'interrompt autour des lignes du chapeau, comme une cote autour de son chiffre.
+    {
+      const hw = G.W / 2, underHead = Math.max(0, ...G.head.map((h) => h.y + h.h)) + 20;
+      const top = Math.max(G.ledeBox.y - G.H * 0.1, underHead, G.mark.xh - 0.62 * hw), drop = Math.max(8, G.mark.xh - top);
+      const r = (hw * hw + drop * drop) / (2 * drop);
+      card.style.setProperty('--dome-r', `${r.toFixed(1)}px`);
+      card.style.setProperty('--dome-cy', `${(top + r).toFixed(1)}px`);
+      card.style.setProperty('--dome-half', `${(Math.asin(Math.min(1, hw / r)) * 180 / Math.PI + 2).toFixed(2)}deg`);
+      const trace = card.querySelector('.hero__trace');
+      if (trace) {
+        const air = Math.max(8, G.W * 0.008);
+        // une découpe par ligne (les rectangles d'une même ligne sont réunis : deux découpes qui se recouvrent s'annuleraient)
+        const rows = [];
+        [...G.lede].sort((a, b) => a.y - b.y).forEach((l) => {
+          const k = rows[rows.length - 1];
+          if (k && l.y < k.y + k.h * 0.5) { const x1 = Math.max(k.x + k.w, l.x + l.w); k.x = Math.min(k.x, l.x); k.w = x1 - k.x; k.h = Math.max(k.y + k.h, l.y + l.h) - k.y; }
+          else rows.push({ ...l });
+        });
+        rows.forEach((k, i) => { const nx = rows[i + 1]; if (nx && k.y + k.h > nx.y) k.h = nx.y - k.y; });
+        const cuts = rows.map((l) => [l.x - air, l.y, l.w + 2 * air, l.h]);
+        const img = ['linear-gradient(#000, #000)', ...cuts.map(() => 'linear-gradient(#000, #000)')].join(', ');
+        const size = ['100% 100%', ...cuts.map((c) => `${c[2].toFixed(1)}px ${c[3].toFixed(1)}px`)].join(', ');
+        const pos = ['0 0', ...cuts.map((c) => `${c[0].toFixed(1)}px ${c[1].toFixed(1)}px`)].join(', ');
+        const st = trace.style;
+        st.setProperty('-webkit-mask-image', img); st.setProperty('mask-image', img);
+        st.setProperty('-webkit-mask-size', size); st.setProperty('mask-size', size);
+        st.setProperty('-webkit-mask-position', pos); st.setProperty('mask-position', pos);
+        st.setProperty('-webkit-mask-repeat', 'no-repeat'); st.setProperty('mask-repeat', 'no-repeat');
+        st.setProperty('-webkit-mask-composite', 'xor'); st.setProperty('mask-composite', 'exclude');
+      }
+    }
     // Le mot en filigrane du pied de page : même encre que le grand mot, coupé à la moitié exacte de sa hauteur
     const ghost = document.querySelector('.night__ghost');
     if (ghost) {

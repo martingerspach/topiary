@@ -123,9 +123,9 @@ a { color: inherit; }
 /* Le trait médian descend du haut de la capsule et s'efface avant le point du « i » (--axis-end et --axis-fade posés par v4.js),
    sur une courbe smootherstep en onze paliers pour qu'aucune marche ne se voie. */
 .hero__axis {
-  position: absolute; left: 50%; top: 0; bottom: 0;
-  width: 1.5px; transform: translateX(-50%);
-  background: var(--field);
+  position: absolute; left: 50%; left: round(down, 50%, 1px); top: 0; bottom: 0; /* sur un pixel entier : un trait net */
+  width: 1px;
+  background: var(--trace);
   --a0: calc(var(--axis-end, 100%) - var(--axis-fade, 0px));
   --ag: linear-gradient(to bottom,
     #000 var(--a0),
@@ -144,7 +144,7 @@ a { color: inherit; }
   opacity: 0;
   transition: opacity .7s var(--ease);
 }
-.is-fit .hero__axis { opacity: 1; }
+.is-fit .hero__axis, .is-fit .hero__dome { opacity: 1; }
 /* Les signatures (sig.js) dessinent dans ce canevas ; l'arc et le trait d'alt-shift ne restent que pour « Calque ». */
 .hero__sig { position: absolute; inset: 0; }
 .hero__sig--buis { inset: auto; } /* calé par signatures.js sur le mot et sa profondeur */
@@ -161,13 +161,22 @@ a { color: inherit; }
 .hero__pause .i-play { display: none; fill: currentColor; stroke-width: 1; stroke-linejoin: round; }
 .hero__pause.is-paused .i-pause { display: none; }
 .hero__pause.is-paused .i-play { display: inline; }
-.hero__card[data-sig]:not([data-sig="calque"]) .hero__axis,
-.hero__card[data-sig]:not([data-sig="calque"]) .hero__dome { display: none; }
+/* Le tracé de construction (2026-12-10, croquis de l'utilisateur) : un axe et un arc, d'un trait fin et pâle.
+   L'axe descend du haut de la capsule jusqu'au-dessus du point du « i ». L'arc est un arc de cercle : son sommet est
+   sur l'axe, un peu au-dessus du chapeau, et il rejoint les deux bords à la hauteur d'x du grand mot (centre et rayon
+   calculés par v4.js : --dome-cy, --dome-r). Les deux s'interrompent autour des lignes du chapeau. À l'ouverture, l'axe se trace de haut en bas, puis
+   l'arc part de son sommet vers les deux bords (reveal.css). */
+.hero__card { --trace: color-mix(in oklab, var(--ink) 15%, transparent); }
+.hero__trace { position: absolute; inset: 0; } /* v4.js y découpe les lignes du chapeau : le tracé s'interrompt autour du texte */
+.hero__card[data-sig]:not([data-sig="calque"]):not([data-sig="buis"]) .hero__axis,
+.hero__card[data-sig]:not([data-sig="calque"]):not([data-sig="buis"]) .hero__dome { display: none; }
 .hero__dome {
-  position: absolute; left: 50%; bottom: 0;
-  width: calc(100% + 120px); aspect-ratio: 1;
-  border: 1.5px solid var(--field); border-radius: 50%;
-  transform: translate(-50%, 50%);
+  position: absolute; left: 50%; top: var(--dome-cy, 100%);
+  width: calc(2 * var(--dome-r, (50% + 60px))); aspect-ratio: 1; box-sizing: border-box;
+  border: 1px solid var(--trace); border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .7s var(--ease);
 }
 .hero__lede {
   grid-row: 3;
@@ -565,8 +574,8 @@ html:has(.menu[open]) { overflow: hidden; }
   *, *::before, *::after { transition: none !important; }
 }
 @media (forced-colors: active) {
-  .hero__axis { background: CanvasText; }
-  .hero__dome { border-color: CanvasText; }
+  .hero__axis { background: GrayText; }
+  .hero__dome { border-color: GrayText; }
   .hero__child { fill: CanvasText; }
   .btn { border-color: ButtonText; }
 }

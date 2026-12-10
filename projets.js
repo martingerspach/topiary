@@ -1,5 +1,5 @@
 // Topiary v4.2 : « Projets choisis », la rangée de capsules qui glisse (projets.css, 2026-12-10).
-// Au repos, rien ne change : quatre capsules (deux au téléphone), aux mêmes places qu'avant. La rangée fait une boucle
+// Au repos : trois cartes (deux en tablette, une au téléphone). La rangée fait une boucle
 // sans fin, vers la gauche comme vers la droite : chaque capsule est posée à sa place par un calcul modulo (aucun
 // clone, les neuf liens restent uniques), et celle qui sort d'un côté rentre de l'autre, hors de vue.
 // Le mouvement est un ressort à amortissement critique, intégré exactement : il garde la vitesse du geste au lâcher,
@@ -7,6 +7,9 @@
 // Gestes : les deux boutons, glisser (souris, doigt, stylet), molette ou pavé à l'horizontale, flèches du clavier ;
 // une capsule qui reçoit le focus vient dans la fenêtre. Mouvements réduits : la rangée change de place sans glisser.
 // ?projet=<id> (lien de retour d'une landing, originals/retour.js) ouvre la rangée sur ce projet.
+// Les aperçus (2026-12-10) : chaque carte porte le film de son hero (data-film). Il n'est chargé et lu que si la carte
+// est dans la fenêtre et la section à l'écran ; il se pose sur l'image fixe quand sa première image est peinte (la
+// même). Pas de film en mouvements réduits ni en économie de données ; un bouton met tous les aperçus en pause.
 (function (g) {
   const doc = document;
   const wrap = doc.querySelector('.pj__wrap');
@@ -25,6 +28,52 @@
   let target = 0, vel = 0; // cible (entière au repos) et vitesse, en capsules et capsules par seconde
   let raf = 0, last = 0, drag = null, swallow = false, wheelT = 0;
 
+  /* ---------- Les aperçus animés ---------- */
+  const films = new Map();   // carte -> <video>
+  const saver = !!(navigator.connection && navigator.connection.saveData);
+  const pauseBtn = wrap.querySelector('.pj__pause');
+  let filmT = null, onScreen = false, userPaused = false;
+  const canFilm = () => !reduce.matches && !saver;
+  function film(el) {
+    let v = films.get(el);
+    if (v) return v;
+    const cap = el.querySelector('.pj__cap'), src = cap && cap.dataset.film;
+    if (!src) return null;
+    v = doc.createElement('video');
+    v.className = 'pj__film';
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.tabIndex = -1; v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+    const on = () => cap.classList.add('is-film');
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(on); else v.addEventListener('playing', on, { once: true });
+    v.addEventListener('error', () => { v.remove(); cap.classList.remove('is-film'); delete cap.dataset.film; }, { once: true });
+    v.src = src;
+    cap.appendChild(v);
+    films.set(el, v);
+    return v;
+  }
+  function syncFilms() {
+    const want = onScreen && !userPaused && canFilm() && !doc.hidden;
+    const t = Math.round(target);
+    items.forEach((el, i) => {
+      if (want && mod(i - t, n) < V) {
+        const v = film(el);
+        if (v && v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      } else {
+        const v = films.get(el);
+        if (v && !v.paused) v.pause();
+      }
+    });
+  }
+  function setPause() {
+    if (!pauseBtn) return;
+    pauseBtn.hidden = !canFilm() || !items.some((el) => el.querySelector('.pj__cap[data-film]'));
+    pauseBtn.classList.toggle('is-paused', userPaused);
+    pauseBtn.setAttribute('aria-label', userPaused ? 'Lire les aperçus' : 'Mettre les aperçus en pause');
+  }
+  if (pauseBtn) pauseBtn.addEventListener('click', () => { userPaused = !userPaused; setPause(); syncFilms(); });
+  doc.addEventListener('visibilitychange', syncFilms);
+
   function measure() {
     const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
     const w = items[0].getBoundingClientRect().width;
@@ -37,6 +86,8 @@
 
   // Chaque capsule à sa place : les V visibles occupent les crans 0 à V − 1, les autres attendent de part et d'autre
   function place() {
+    const t = Math.round(target);
+    if (t !== filmT) { filmT = t; syncFilms(); }
     const B = Math.floor((n - V) / 2);
     for (let i = 0; i < n; i++) {
       const s = mod(i - p + B, n) - B;
@@ -172,8 +223,12 @@
   }
   if (!measure()) return;
   start();
-  new ResizeObserver(() => { if (measure() && view.classList.contains('is-live')) { if (!raf && !drag) settle(); else place(); } }).observe(list);
-  reduce.addEventListener('change', () => { if (raf) run(); });
+  new ResizeObserver(() => { const v0 = V; if (measure() && view.classList.contains('is-live')) { if (!raf && !drag) settle(); else place(); } if (V !== v0) syncFilms(); }).observe(list);
+  reduce.addEventListener('change', () => { if (raf) run(); setPause(); syncFilms(); });
+  setPause();
+  if ('IntersectionObserver' in g) {
+    new IntersectionObserver((en) => { onScreen = en[en.length - 1].isIntersecting; syncFilms(); }, { threshold: 0.2 }).observe(view);
+  }
 
   // Les images des capsules cachées sont chargées et décodées avant que la section n'arrive à l'écran : aucune ne
   // se peint en retard quand elle entre
@@ -191,5 +246,5 @@
     io.observe(wrap);
   }
 
-  g.TOPIARY_PROJETS = { go, state: () => ({ p, target, vel, V, n, step, moving: !!raf }) };
+  g.TOPIARY_PROJETS = { go, state: () => ({ p, target, vel, V, n, step, moving: !!raf, films: [...films].filter(([, v]) => !v.paused).map(([el]) => el.dataset.projet) }) };
 })(window);
