@@ -470,25 +470,20 @@ void main() {
     }, delay);
   }
 
-  // Le temps d'intro réellement affiché depuis le premier ajustement du mot (les images d'animation s'arrêtent quand
-  // l'onglet est caché), puis la copie
-  const INTRO = 4300;
-  let introMs = 0;
-  function introClock() {
-    let prev = 0;
-    const f = (t) => {
-      if (prev) introMs += Math.min(100, t - prev);
-      prev = t;
-      if (introMs < INTRO) requestAnimationFrame(f); else schedule(0);
-    };
-    requestAnimationFrame(f);
+  // La copie du mot se fait dès que la signature du hero est au repos (sig.js : « topiary:sig-rest », 1,2 s après le
+  // départ de l'ouverture depuis le 2026-12-10 ; avant, on attendait 4,3 s d'images affichées) : le survol répond dès
+  // que le mot a fini d'arriver. Deux images d'animation d'abord, pour que le relief au repos soit bien peint.
+  let rested = false;
+  function onRest() {
+    rested = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => prepare()));
   }
   // Les enfants sont posés : opaques, et la jambe de celui du « o » ne balance plus
   const kidsSettled = () => [...card.querySelectorAll('.hero__mark .hero__child')]
     .every((k) => k.style.opacity === '' && ![...k.querySelectorAll('path')].some((p) => p.hasAttribute('transform')));
 
   function prepare() {
-    if (!card || !def || !geom || introMs < INTRO) return;
+    if (!card || !def || !geom || !rested) return;
     if (reduce.matches || forced.matches) { stop(true); ready = false; return; }
     if (!kidsSettled()) { schedule(300); return; }
     stop(true);
@@ -542,6 +537,7 @@ void main() {
     ready = true;
     D.ready = true;
     card.dispatchEvent(new CustomEvent('topiary:desint-ready'));
+    if (ptr.over) wake(); // le pointeur est déjà sur le hero : le prochain geste souffle sans délai
   }
 
   function draw() {
@@ -758,12 +754,13 @@ void main() {
       geom = G;
       ready = false;
       stop(true);
-      // La première fois, on laisse la haie pousser et les enfants s'installer (≈ 3,9 s d'images réellement
-      // affichées : un onglet ouvert en arrière-plan ne fait pas avancer l'intro) ; ensuite, le temps que
-      // signatures.js redessine le relief après un ajustement (90 ms)
-      if (!firstFit) { firstFit = performance.now(); introClock(); } else if (introMs >= INTRO) schedule(350);
+      // La première fois, on attend que la haie ait poussé (onRest) ; ensuite, le temps que signatures.js redessine
+      // le relief après un ajustement (90 ms)
+      if (!firstFit) firstFit = performance.now(); else if (rested) schedule(350);
     };
     card.addEventListener('topiary:fit', (e) => onFit(e.detail));
+    card.addEventListener('topiary:sig-rest', onRest);
+    if (g.TOPIARY_SIG && g.TOPIARY_SIG.rest) onRest();
     if (g.topiaryGeom) onFit(g.topiaryGeom);
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (!onScreen) stop(true); }).observe(card);
     doc.addEventListener('visibilitychange', () => { if (doc.hidden) stop(true); });

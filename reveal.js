@@ -108,6 +108,17 @@
       play(el, kind, Math.min(t, MAX_DELAY));
       t += kind === 'kinetic' ? AFTER_TITLE : STEP;
     });
+    // Projets choisis en carrousel (projets.js) : seules les capsules de la fenêtre se dévoilent ; les autres sont
+    // déjà là quand elles entrent en glissant.
+    const view = document.querySelector('.pj__view');
+    if (view && list.some((el) => el && view.contains(el))) {
+      const r = view.getBoundingClientRect();
+      show([...pending].filter((el) => {
+        if (!view.contains(el)) return false;
+        const b = watchOf.get(el).getBoundingClientRect();
+        return b.right < r.left + 1 || b.left > r.right - 1;
+      }));
+    }
   }
   // Sans animation : un élément qu'on atteint au clavier, une section dont on a déjà choisi un mot, mouvements réduits
   function show(list) {
@@ -153,6 +164,8 @@
   const card = document.querySelector('.hero__card');
   const lede = document.querySelector('.hero__lede');
   setTimeout(() => root.classList.add('rv-opened'), Math.max(0, 360 - performance.now())); // la capsule est ouverte
+  // Le grand mot attend aussi sig.js (.sig-go, au départ de la haie) : s'il n'arrive pas, le mot se montre quand même
+  setTimeout(() => root.classList.add('sig-go'), 3500);
   if (lede) {
     let started = false;
     const start = () => {

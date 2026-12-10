@@ -11,6 +11,7 @@
   --rv-wipe: cubic-bezier(.83, 0, .17, 1); /* expo in-out : les images qui se dévoilent */
   --rv-line: cubic-bezier(.76, 0, .24, 1); /* les lignes du chapeau, à l'ouverture */
   --rv-head: cubic-bezier(.22, 1, .36, 1); /* l'en-tête, à l'ouverture */
+  --rv-mark: cubic-bezier(.3, .6, .25, 1); /* le grand mot qui se dévoile : départ franc, arrivée douce */
 }
 
 @keyframes rv-rise {
@@ -29,6 +30,10 @@
   from { clip-path: inset(50% 0 round var(--r-capsule)); }
   to { clip-path: inset(0 round var(--r-capsule)); }
 }
+@keyframes rv-mark {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
 @keyframes rv-drop {
   from { opacity: 0; filter: blur(6px); }
   to { opacity: 1; filter: blur(0); }
@@ -41,8 +46,16 @@
   .rv .hero__card { animation: rv-open .3s var(--rv-out) 50ms backwards; }
   .rv .float { animation: rv-drop .4s var(--rv-head) .2s backwards; }
   /* Le grand mot attend que la capsule soit ouverte : coupé par l'ouverture, son « y » se lisait « u » (reveal.js pose
-     .rv-opened à 360 ms). Il garde ensuite son fondu (v4.css) et son relief (signatures.js). */
-  .rv:not(.rv-opened) .hero__mark { opacity: 0; }
+     .rv-opened à 360 ms). Il se dévoile alors de gauche à droite, derrière un bord fondu, et la haie pousse dans le même
+     sens juste derrière lui (signatures.js, BUIS.grow) : sig.js pose .sig-go au départ et .sig-in le temps de l'ouverture.
+     Le masque est trois fois plus large que le mot (noir, fondu sur un dixième, puis rien) et glisse d'un bout à l'autre. */
+  .rv:not(.rv-opened) .hero__mark, .rv:not(.sig-go) .hero__mark { opacity: 0; }
+  .rv .hero__mark { transition: none; }
+  .rv.sig-in .hero__mark {
+    -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 300% 100% no-repeat;
+    mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 300% 100% no-repeat;
+    animation: rv-mark .8s var(--rv-mark) both;
+  }
 
   /* ---------- Avant l'apparition ----------
      Les mêmes cibles que la liste TARGETS de reveal.js. Le premier volet de « Ce que nous faisons » seulement :

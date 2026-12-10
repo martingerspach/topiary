@@ -2,20 +2,90 @@
    le premier écran du site du projet ; dessous, le logo de la marque, dans sa police et ses couleurs. Le tout est un
    seul lien vers la landing. Pas de texte de description pour le moment.
    Les capsules et les logos apparaissent avec la landing (reveal.js). Au survol, l'image avance à peine, lentement ;
-   rien ne dépend du survol. Le carrousel qui précédait est dans archive/2026-10-29-carrousel/. */
+   rien ne dépend du survol. Le carrousel qui précédait est dans archive/2026-10-29-carrousel/.
+
+   v4.2 (2026-12-10) : neuf projets. Au repos, la section montre toujours quatre capsules de la même taille (deux au
+   téléphone, sur une seule rangée) ; la rangée glisse sans fin vers la gauche comme vers la droite (projets.js :
+   boutons, glisser, molette horizontale, flèches du clavier). La fenêtre déborde de la grille d'une gouttière de chaque
+   côté, avec un bord fondu : les capsules entrent et sortent sans arête, et rien ne dépasse au repos.
+   Sans script, la rangée défile nativement, avec des crans. */
 .pj { padding-block: clamp(56px, 6.5vw, 112px); }
 
-.pj__grid {
-  list-style: none; margin: 0 auto; padding: 0;
-  max-width: 1240px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px 16px;
+.pj__wrap {
+  --v: 2; --g: 16px;
+  position: relative;
+  max-width: 1240px; margin: 0 auto;
 }
 @media (min-width: 900px) {
-  .pj__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(16px, 2.2vw, 32px); }
+  .pj__wrap { --v: 4; --g: clamp(16px, 2.2vw, 32px); }
 }
-.pj__item { min-width: 0; }
+/* La fenêtre : la grille, une gouttière de plus de chaque côté ; 10 px en haut et en bas pour l'anneau de focus */
+.pj__view {
+  margin: -10px calc(-1 * var(--g)); padding: 10px var(--g);
+  overflow: hidden; overflow: clip;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--g) - 7px), #000 calc(100% - var(--g) + 7px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--g) - 7px), #000 calc(100% - var(--g) + 7px), transparent 100%);
+}
+html:not(.js) .pj__view {
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--g);
+  -webkit-mask-image: none; mask-image: none;
+}
+.pj__view.is-live { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+
+.pj__grid {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; gap: var(--g);
+}
+.pj__item {
+  flex: 0 0 calc((100% - (var(--v) - 1) * var(--g)) / var(--v));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.pj__view.is-live .pj__item { will-change: transform; }
+.pj__view.is-live :is(.pj__link, img) { -webkit-user-drag: none; }
+.pj__wrap.is-dragging, .pj__wrap.is-dragging * { cursor: grabbing; }
+
+/* ---------- Les deux boutons, à cheval sur les bords de la rangée, à mi-hauteur des capsules (--pj-w : la largeur
+   d'une capsule, posée par projets.js) ---------- */
+.pj__nav {
+  --s: 36px;
+  position: absolute; z-index: 2;
+  top: calc(var(--pj-w, 160px) * 2 / 3 - var(--s) / 2);
+  width: var(--s); height: var(--s); padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent), 0 8px 20px -8px color-mix(in oklab, var(--ink) 45%, transparent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .5s var(--ease), color .5s var(--ease), transform .5s var(--ease), opacity .7s var(--ease);
+}
+.pj__nav[hidden] { display: none; }
+.pj__nav--prev { left: calc(var(--s) / -2 + 4px); }
+.pj__nav--next { right: calc(var(--s) / -2 + 4px); }
+.pj__nav::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* la cible fait 48 px */
+.pj__nav svg {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .5s var(--ease);
+}
+.pj__nav:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pj__nav:active { transform: scale(.94); }
+@media (min-width: 900px) {
+  .pj__nav { --s: 44px; }
+  .pj__nav--prev { left: calc(var(--s) / -2); }
+  .pj__nav--next { right: calc(var(--s) / -2); }
+}
+@media (hover: hover) {
+  .pj__nav:hover { background: var(--ink); color: var(--paper); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pj__nav--prev:hover svg { transform: translateX(-1.5px); }
+  .pj__nav--next:hover svg { transform: translateX(1.5px); }
+}
+/* Ils arrivent avec les capsules (reveal.js) */
+.rv .pj__wrap:not(:has(.pj__cap.rv-in)) .pj__nav { opacity: 0; }
 
 .pj__link {
   display: grid; gap: 18px;
@@ -86,11 +156,12 @@
   .pj__link:hover .pj__go { transform: translate(2px, -2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pj__cap img, .pj__go { transition: none; }
+  .pj__cap img, .pj__go, .pj__nav, .pj__nav svg { transition: none; }
 }
 @media (forced-colors: active) {
   .pj__cap::after { box-shadow: none; border: 1px solid CanvasText; }
   .pj__go { stroke: CanvasText; }
+  .pj__nav { background: ButtonFace; color: ButtonText; box-shadow: none; border: 1px solid ButtonText; }
   /* Les couleurs des marques sont écrites dans les tracés : en contraste forcé, elles prennent la couleur du texte */
   .pj__logo [fill]:not([fill="none"]) { fill: CanvasText; }
   .pj__logo [stroke]:not([stroke="none"]) { stroke: CanvasText; }

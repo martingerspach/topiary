@@ -6,7 +6,13 @@
    2. la post-production, à la taille de la vidéo (glitch.js) : retirée le 2026-10-26, le film passe sans elle ; le socle reste
       prêt (le dernier « relevé » est dans v4/archive/2026-10-26-releve-v2/) ;
       avant elle, dans le tirage, l'écran du portable (images 112 à 150) montre la landing, suivi image par image ;
-   3. l'affichage, à la taille de l'écran : agrandissement bicubique, cadrage qui suit le personnage quand la capsule est
+   3. les images intermédiaires, à la taille de la vidéo (2026-12-10) : le film est à 25 images par seconde et sa caméra
+      parcourt 13 à 35 px par image, ce qui saccade sur un écran à 60 Hz ou plus. Entre deux images du film, l'écran
+      reçoit donc à chacun de ses rafraîchissements une image refaite : chaque point est suivi de l'image d'avant à
+      l'image d'après grâce au mouvement calculé hors ligne (reel-flow.js : mouvement d'ensemble de la caméra, plus une
+      grille de parallaxe), et les deux lectures se fondent. Le film est montré avec 1,35 image de retard (54 ms), le
+      temps d'avoir l'image d'après. ?fluide=0 ou #sans-fluide : le film image par image, comme avant ;
+   4. l'affichage, à la taille de l'écran : agrandissement bicubique, cadrage qui suit le personnage quand la capsule est
       plus étroite que l'image, grain argentique à la résolution de l'écran, renouvelé à chaque image du film.
    Les couleurs viennent des tokens (--night, --paper, --accent) : le panneau de revue les change, le film suit.
    Sans WebGL2, ou si le contexte se perd, la vidéo seule s'affiche. Mouvements réduits : pas de lecture automatique,
@@ -311,7 +317,41 @@
   uniform sampler2D uImg;
   void main() { o = texture(uImg, vUv); }`;
 
-  // 3. L'affichage : bicubique (Catmull-Rom) ou mipmaps si l'image est réduite, cadrage, grain, tramage.
+  // 3. L'image intermédiaire, à la fraction uT entre deux tirages. Le mouvement (fractions du cadre, origine en haut à
+  //    gauche) est celui de l'image d'avant vers l'image d'après : un point de l'écran remonte à sa place dans l'image
+  //    d'avant (deux pas de point fixe), puis on le suit dans celle d'après.
+  const FS_MIX = `${COMMON}
+  precision highp sampler2DArray;
+  uniform sampler2D uA, uB;
+  uniform sampler2DArray uFlow;
+  uniform float uT, uLayer, uUnit, uGap; // uGap : 1 entre deux images qui se suivent, 2 ou 3 si le lecteur en a sauté
+  uniform vec4 uM;   // a - 1, b, c, d - 1
+  uniform vec2 uMt;  // e, f
+  vec2 flow(vec2 q) {
+    vec2 c = q - 0.5;
+    vec2 g = (texture(uFlow, vec3(q, uLayer)).rg * 255.0 - 128.0) * uUnit;
+    return (vec2(uM.x * c.x + uM.z * c.y, uM.y * c.x + uM.w * c.y) + uMt + g) * uGap;
+  }
+  float inside(vec2 q) { vec2 e = min(q, 1.0 - q) * vec2(${W}.0, ${H}.0); return clamp(min(e.x, e.y) + 0.5, 0.0, 1.0); }
+  void main() {
+    vec2 P = vec2(vUv.x, 1.0 - vUv.y);
+    vec2 f = flow(P);
+    f = flow(P - uT * f);
+    vec2 p0 = P - uT * f, p1 = p0 + flow(p0);
+    vec4 a = textureLod(uA, vec2(p0.x, 1.0 - p0.y), 0.0), b = textureLod(uB, vec2(p1.x, 1.0 - p1.y), 0.0);
+    float w = uT;
+    // là où les deux lectures ne se ressemblent pas (une haie qui en découvre une autre), on passe de l'une à l'autre
+    // plus vite : pas de double image
+    float k = smoothstep(0.10, 0.30, length(a.rgb - b.rgb));
+    w = mix(w, smoothstep(0.3, 0.7, w), k);
+    // un point sorti du cadre dans l'une des deux images : l'autre seule
+    float i0 = inside(p0), i1 = inside(p1);
+    w = mix(w, 1.0, (1.0 - i0) * i1);
+    w = mix(w, 0.0, (1.0 - i1) * i0);
+    o = mix(a, b, w);
+  }`;
+
+  // 4. L'affichage : bicubique (Catmull-Rom) ou mipmaps si l'image est réduite, cadrage, grain, tramage.
   const FS_SHOW = `${COMMON}
   uniform sampler2D uImg, uGrain;
   uniform vec2 uSrc;
@@ -386,21 +426,36 @@
     return f;
   }
 
-  let P, texPack, texVid, texImg, fbPack, fbVid, fbImg, texGrain, texScr, imgLevels, half;
+  let P, texPack, texVid, texImg, fbPack, fbVid, fbImg, texGrain, texScr, imgLevels, half, texMix, fbMix;
+  // Les trois derniers tirages (texImg et fbImg désignent celui qu'on peint) : l'image intermédiaire se fait entre deux
+  // d'entre eux pendant que le suivant arrive. u : rang de l'image depuis le début de la lecture (les boucles s'ajoutent).
+  const RING = 3, ring = [];
+  let head = -1;
   try {
-    P = { grade: program(FS_GRADE), show: program(FS_SHOW), copy: program(FS_COPY) };
+    P = { grade: program(FS_GRADE), show: program(FS_SHOW), copy: program(FS_COPY), mix: program(FS_MIX) };
     const levels = (w, h) => Math.floor(Math.log2(Math.max(w, h))) + 1;
     // le paquet tel qu'il arrive (film et détourage), puis le film seul recopié à part pour ses mipmaps (contraste local)
-    texPack = texture(W, 2 * H, gl.RGBA8, 1);
+    // (texture sans stockage figé : la vidéo y entre par texImage2D, cinq fois plus vite que par texSubImage2D sur une
+    // carte intégrée, 1 ms contre 6 pour 1 280 x 1 440)
+    texPack = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texPack);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, 2 * H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     fbPack = target(texPack);
     texVid = texture(W, H, gl.RGBA8, levels(W, H));
     fbVid = target(texVid);
     // Le tirage en demi-flottant si la carte sait y peindre (dégradés de la brume sans paliers), sinon sur 8 bits.
     half = !!gl.getExtension('EXT_color_buffer_float');
     imgLevels = levels(W, H);
-    texImg = texture(W, H, half ? gl.RGBA16F : gl.RGBA8, imgLevels);
-    fbImg = target(texImg);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('cible incomplète');
+    for (let i = 0; i <= RING; i++) {
+      const tex = texture(W, H, half ? gl.RGBA16F : gl.RGBA8, imgLevels), fb = target(tex);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('cible incomplète');
+      if (i < RING) ring.push({ tex, fb, F: -1, u: NaN }); else { texMix = tex; fbMix = fb; }
+    }
+    texImg = ring[0].tex; fbImg = ring[0].fb;
     texGrain = grainTexture(512);
     texScr = gl.createTexture();
   } catch (err) {
@@ -663,7 +718,7 @@
   function upload(source) {
     gl.bindTexture(gl.TEXTURE_2D, texPack);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2 * H, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     // le film (lignes 0 à 719 du paquet) recopié seul, puis ses mipmaps
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbPack);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbVid);
@@ -764,51 +819,192 @@
     gl.uniform2fv(g.u.uDetail, TUNE.detail);
     if (SCR) screenUniforms(g); else gl.uniform4f(g.u.uScr, 0, 0, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texImg); gl.generateMipmap(gl.TEXTURE_2D);
+    // Les niveaux réduits du tirage : pour la post-production seulement (l'affichage fait les siens quand il réduit l'image)
+    if (fxWanted()) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texImg); gl.generateMipmap(gl.TEXTURE_2D); }
   }
   const rnd = (n, k) => { const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
   // Fenêtre affichée (fractions de l'image, origine en haut à gauche) : toute la hauteur (ou toute la largeur) de l'image,
   // centrée sur le sujet autant que possible.
-  function view() {
+  function view(t = lastTime) {
     const ac = (canvas.width || 16) / (canvas.height || 9), av = W / H;
     const fw = ac < av ? ac / av : 1, fh = ac < av ? 1 : av / ac;
-    const [sx, sy] = trackAt(lastTime);
+    const [sx, sy] = trackAt(t);
     const cx = Math.min(1 - fw / 2, Math.max(fw / 2, sx)), cy = Math.min(1 - fh / 2, Math.max(fh / 2, sy));
     return [cx - fw / 2, cy - fh / 2, fw, fh];
   }
-  function show() {
+  // src : l'image à montrer (un tirage, l'image intermédiaire ou la post-production) ; t : son instant dans le film
+  function show(src, t) {
     const cw0 = canvas.width, ch0 = canvas.height;
     if (!cw0 || !ch0) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cw0, ch0);
     const s = P.show;
     gl.useProgram(s.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fx ? fx.out : texImg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src);
+    const [x0, y0, fw, fh] = view(t);
+    const scale = cw0 / (fw * W); // pixels d'écran par pixel de la vidéo
+    if (scale < 1.02 && !(fx && src === fx.out)) gl.generateMipmap(gl.TEXTURE_2D); // image réduite : ses niveaux, faits ici
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texGrain);
     gl.uniform1i(s.u.uImg, 0); gl.uniform1i(s.u.uGrain, 1);
     gl.uniform2f(s.u.uSrc, W, H);
-    const [x0, y0, fw, fh] = view();
     gl.uniform4f(s.u.uCrop, x0, 1 - y0 - fh, fw, fh);
-    const scale = cw0 / (fw * W); // pixels d'écran par pixel de la vidéo
     gl.uniform1f(s.u.uLod, scale < 0.85 ? Math.log2(1 / scale) : 0);
     const dpr = cw0 / Math.max(1, canvas.clientWidth);
     gl.uniform3f(s.u.uG, TUNE.grain[0] * Math.max(1, dpr * 0.8), TUNE.grain[1], TUNE.grain[2]);
-    const f = reduce.matches ? 0 : frameNo;
+    const f = reduce.matches ? 0 : Math.round(t * FPS);
     gl.uniform4f(s.u.uGOff, rnd(f, 1), rnd(f, 2), rnd(f, 3), rnd(f, 4));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    shownAt = ((t % DUR) + DUR) % DUR;
   }
-  function frame(time, fresh) {
+
+  /* ---------- Les images intermédiaires ---------- */
+  // Le mouvement du film (reel-flow.js) : une affine par image, et l'image des grilles de parallaxe, rangée en couches.
+  const FLOW = window.TOPIARY_REEL_FLOW;
+  const DUR = FRAMES / FPS;
+  const DELAY = 1.35;       // retard de l'affichage, en images du film : le temps de recevoir l'image d'après
+  let flowTex = null, flowM = null, shownAt = 0;
+  if (FLOW && FLOW.n === FRAMES && params.get('fluide') !== '0' && location.hash !== '#sans-fluide') {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const { gx, gy, cols } = FLOW, c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(img, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data, rg = new Uint8Array(gx * gy * 2 * FRAMES);
+        for (let i = 0, o = 0; i < FRAMES; i++) for (let j = 0; j < gy; j++) for (let k = 0; k < gx; k++, o += 2) {
+          const q = ((Math.floor(i / cols) * gy + j) * c.width + (i % cols) * gx + k) * 4;
+          rg[o] = d[q]; rg[o + 1] = d[q + 1];
+        }
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RG8, gx, gy, FRAMES);
+        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, gx, gy, FRAMES, gl.RG, gl.UNSIGNED_BYTE, rg);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        flowM = FLOW.m.split(';').map((r) => r.split(',').map((v) => v / 1e6));
+        flowTex = t;
+        wake();
+      } catch (err) { console.warn('Film : mouvement indisponible, film image par image.', err); }
+    };
+    addEventListener('load', () => { img.src = FLOW.grid; }, { once: true });
+  }
+  // L'horloge du film, à l'écran : chaque image présentée dit son rang et l'instant où elle s'affiche ; l'écart est lissé
+  // (les images tombent sur les rafraîchissements de l'écran, à quelques millisecondes près), et repart de zéro après
+  // une pause ou un saut.
+  let off = null, loops = 0, lastF = -1;
+  function clock(u, at) {
+    const s = u / FPS - at / 1000;
+    off = off === null || Math.abs(s - off) > 0.06 ? s : off + (s - off) * 0.08;
+  }
+  function mixInto(A, B, t, gap = 1) {
+    const m = P.mix, q = flowM[A.F];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbMix);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(m.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.tex);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.tex);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, flowTex);
+    gl.uniform1i(m.u.uA, 0); gl.uniform1i(m.u.uB, 1); gl.uniform1i(m.u.uFlow, 2);
+    gl.uniform1f(m.u.uT, t);
+    gl.uniform1f(m.u.uGap, gap);
+    gl.uniform1f(m.u.uLayer, A.F);
+    gl.uniform1f(m.u.uUnit, 1 / FLOW.unit);
+    gl.uniform4f(m.u.uM, q[0], q[1], q[2], q[3]);
+    gl.uniform2f(m.u.uMt, q[4], q[5]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+  }
+  // Ce que l'écran montre à l'instant now : la post-production telle quelle ; sinon, film en marche et mouvement chargé,
+  // l'image intermédiaire entre les deux tirages qui encadrent l'instant voulu ; sinon le dernier tirage.
+  const smooth25 = () => !!(flowTex && !fx && off !== null && !video.paused && stride > 0);
+  function paint(now) {
+    if (head < 0) return;
+    const cur = ring[head];
+    if (fx) { show(fx.out, lastTime); return; }
+    if (smooth25()) {
+      // Les deux tirages qui encadrent l'instant voulu. Ils se suivent, sauf image sautée par le lecteur (le mouvement
+      // de la première vaut alors pour deux ou trois).
+      const pos = ((now + vsync) / 1000 + off) * FPS - DELAY;
+      let A = null, B = null;
+      for (const r of ring) {
+        if (Number.isNaN(r.u)) continue;
+        if (r.u <= pos) { if (!A || r.u > A.u) A = r; } else if (!B || r.u < B.u) B = r;
+      }
+      if (A && B && B.u - A.u <= 3) {
+        const gap = B.u - A.u, t = (pos - A.u) / gap;
+        if (t < 0.004) { show(A.tex, A.u / FPS); return; }
+        mixInto(A, B, t, gap);
+        show(texMix, pos / FPS);
+        return;
+      }
+      // en retard, la dernière image reste à l'écran ; au départ, la première attend que l'horloge la rejoigne
+      if (A || B) { const r = A || B; show(r.tex, r.u / FPS); return; }
+    }
+    show(cur.tex, lastTime);
+  }
+  // La boucle d'affichage : une image par rafraîchissement de l'écran tant que le film tourne, une sur deux ou sur trois
+  // au-delà de 100 Hz (au plus 100 images peintes par seconde : sur un écran à 165 Hz, une carte intégrée n'a que 6 ms
+  // par image, et le tirage d'une image du film en prend 4). Si l'écran ne suit pas quand même, on espace encore, puis
+  // on revient au film image par image, comme avant.
+  let raf = 0, stride = 1, vsync = 20, tick = 0, lastNow = 0, slow = 0, seen = 0;
+  const pace = () => Math.max(stride, Math.ceil(10 / vsync - 0.05));
+  function loop(now) {
+    raf = 0;
+    if (video.paused || !flowTex) return;
+    raf = requestAnimationFrame(loop);
+    if (lastNow) {
+      const dt = now - lastNow;
+      if (dt > 2 && dt < 100) {
+        vsync = Math.max(4, Math.min(vsync * 1.002 + 0.002, dt, 20)); // le plus court intervalle vu : celui de l'écran
+        if (dt > vsync * 1.6) slow++;
+        if (++seen >= 120) {
+          if (slow > 36 && stride) stride = stride >= 3 ? 0 : stride + 1;
+          seen = 0; slow = 0;
+        }
+      }
+    }
+    lastNow = now;
+    if (!stride) { cancelAnimationFrame(raf); raf = 0; paint(now); return; }
+    if (tick++ % pace()) return;
+    paint(now);
+  }
+  function wake() { if (!raf && flowTex && stride && !video.paused) { lastNow = 0; raf = requestAnimationFrame(loop); } }
+  video.addEventListener('play', () => { off = null; wake(); });
+  video.addEventListener('pause', () => { cancelAnimationFrame(raf); raf = 0; off = null; if (head >= 0) paint(performance.now()); });
+
+  // time : instant du film ; fresh : une nouvelle image à tirer ; at : l'instant où l'écran la montrera (image venue du
+  // lecteur vidéo en marche), sans quoi elle n'entre pas dans l'horloge.
+  function frame(time, fresh, at) {
     if (fresh) {
-      if (video.readyState >= 2 && video.videoWidth === W && video.videoHeight === 2 * H) { upload(video); hasFrame = true; }
+      const live = video.readyState >= 2 && video.videoWidth === W && video.videoHeight === 2 * H;
+      if (live) { upload(video); hasFrame = true; }
       else if (poster && !hasFrame) upload(poster);
       else return;
       lastTime = time;
       frameNo = Math.round(time * FPS);
+      const F = filmFrame(time);
+      // La même image retirée (thème changé, rappel du lecteur) garde sa place ; une nouvelle prend celle de la plus ancienne
+      if (head < 0 || ring[head].F !== F) { head = (head + 1) % RING; ring[head].u = NaN; }
+      const slot = ring[head];
+      slot.F = F;
+      texImg = slot.tex; fbImg = slot.fb;
       grade();
+      if (at !== undefined && live) {
+        if (lastF >= 0 && F < lastF - FRAMES / 2) loops++;
+        lastF = F;
+        slot.u = loops * FRAMES + F;
+        clock(slot.u, at);
+      }
       fxSetup();
       if (fx) runFx();
     }
-    show();
+    if (!raf) paint(performance.now());
   }
 
   // Image d'attente : la première image du paquet, tirée comme la suite.
@@ -822,15 +1018,15 @@
   }
   // Chaque nouvelle image du film (requestVideoFrameCallback donne l'instant exact de l'image présentée).
   const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
-  const onVideoFrame = (now, meta) => { frame(meta.mediaTime, true); reel.classList.add('is-gl'); video.requestVideoFrameCallback(onVideoFrame); };
+  const onVideoFrame = (now, meta) => { frame(meta.mediaTime, true, meta.expectedDisplayTime); reel.classList.add('is-gl'); video.requestVideoFrameCallback(onVideoFrame); };
   if (rvfc) video.requestVideoFrameCallback(onVideoFrame);
   else {
     let last = -1;
-    const tick = () => { if (!video.paused && video.currentTime !== last) { last = video.currentTime; frame(last, true); reel.classList.add('is-gl'); } requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
+    const poll = (now) => { if (!video.paused && video.currentTime !== last) { last = video.currentTime; frame(last, true, now); reel.classList.add('is-gl'); } requestAnimationFrame(poll); };
+    requestAnimationFrame(poll);
   }
   video.addEventListener('loadeddata', () => frame(video.currentTime, true));
-  video.addEventListener('seeked', () => frame(video.currentTime, true));
+  video.addEventListener('seeked', () => { if (video.paused) frame(video.currentTime, true); }); // en marche (retour de boucle), l'image arrive par le rappel du lecteur
 
   // Taille du canevas en pixels de l'écran (deux au plus par pixel CSS : au-delà, le grain ne se voit plus et le coût double).
   new ResizeObserver(([e]) => {
@@ -840,7 +1036,7 @@
     const h = Math.max(1, Math.round((box ? box.blockSize : e.contentRect.height * dpr) * cap));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w; canvas.height = h;
-      if (hasFrame || poster) show(); else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); }
+      if (hasFrame || poster) { if (!raf) paint(performance.now()); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); }
     }
   }).observe(canvas);
 
@@ -870,6 +1066,11 @@
     redraw,
     video,
     FPS, FRAMES,
+    // pour les mesures : l'instant du film à l'écran, une image peinte sur demande, le régime de l'affichage
+    shown: () => shownAt,
+    paint: () => paint(performance.now()),
+    bench: { upload: () => upload(video), grade: () => grade(), show: () => show(ring[Math.max(0, head)].tex, lastTime), mix: () => { const A = ring[Math.max(0, head)]; if (flowTex && A.F >= 0) mixInto(A, ring[(head + 1) % RING], 0.5); } },
+    mode: () => (fx ? 'post-production' : smooth25() ? `fluide, 1 image d'écran sur ${pace()} (${Math.round(1000 / vsync / pace())} par seconde)` : flowTex ? 'image par image (film à l’arrêt ou écran trop lent)' : 'image par image'),
   };
   // ?filmt=4.2 : pose le film à cet instant, en pause (captures de revue)
   if (params.has('filmt')) {

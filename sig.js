@@ -185,11 +185,20 @@
     }
   }
 
+  // L'ouverture : html porte .sig-go dès qu'elle part (le mot peut se montrer) et .sig-in tant qu'elle dure (reveal.css
+  // y dévoile le mot de gauche à droite). À la fin, « topiary:sig-rest » : la signature est au repos, le survol du mot
+  // (desint/desint.js) peut se préparer sans attendre.
+  function rest() {
+    root.classList.add('sig-go');
+    root.classList.remove('sig-in');
+    SIG.rest = true;
+    if (card) card.dispatchEvent(new CustomEvent('topiary:sig-rest'));
+  }
   function loop(now) {
     const t = now - t0;
     render(t);
     if (def && t < (def.duration || 0)) raf = requestAnimationFrame(loop);
-    else { raf = 0; render(Infinity); }
+    else { raf = 0; render(Infinity); rest(); }
   }
 
   function play(intro) {
@@ -197,8 +206,11 @@
     raf = 0;
     clock = 0;
     if (!G || !def) return;
-    if (!intro || reduce.matches || !def.duration) { render(Infinity); liveSync(); return; }
+    if (!intro || reduce.matches || !def.duration) { render(Infinity); liveSync(); rest(); return; }
+    SIG.rest = false;
+    root.classList.add('sig-go', 'sig-in');
     t0 = performance.now();
+    render(0);
     raf = requestAnimationFrame(loop);
     liveSync();
   }
@@ -314,16 +326,22 @@
     addEventListener('scroll', onScroll, { passive: true });
     const first = 'buis'; // la signature retenue, pour tout le monde
     let started = false, refit = 0;
+    // La première pose attend que la capsule du hero soit ouverte (reveal.css, 350 ms après l'arrivée) : la haie ne
+    // pousse pas derrière un volet. Sans apparitions (html sans .rv), elle part aussitôt.
+    const begin = () => {
+      const wait = root.classList.contains('rv') && !root.classList.contains('rv-opened') ? Math.max(0, 370 - performance.now()) : 0;
+      if (wait) setTimeout(() => SIG.set(def ? def.id : first, true), wait); else SIG.set(def ? def.id : first, true);
+    };
     card.addEventListener('topiary:fit', (e) => {
       G = e.detail;
-      if (!started) { started = true; SIG.set(def ? def.id : first, true); return; }
+      if (!started) { started = true; begin(); return; }
       clearTimeout(refit);
       refit = setTimeout(() => { prepare(); if (!raf) render(Infinity); renderLive(); liveSync(); }, 90);
     });
     root.addEventListener('topiary:theme', () => { colors(); if (!raf) render(Infinity); renderLive(); });
     def = SIG.list.find((d) => d.id === first) || SIG.list[0];
     card.dataset.sig = def.id;
-    if (g.topiaryGeom) { G = g.topiaryGeom; started = true; SIG.set(def.id, true); }
+    if (g.topiaryGeom) { G = g.topiaryGeom; started = true; begin(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(typeof window !== 'undefined' ? window : globalThis);

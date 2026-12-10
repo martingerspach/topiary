@@ -1,7 +1,7 @@
 // Topiary v4.1 : le bouton « Retourner sur Topiary » des landings publiées (voir retour.css).
 // Il se replie en flèche quand on descend dans la page et se déplie quand on remonte, en haut et en bas de page :
 // il couvre moins la landing pendant la lecture et reste là quand on cherche la sortie.
-// Son lien ramène aux Projets choisis (#projets) ; ?projet=<id> dit d’où l’on vient (le carrousel s’en servait, la rangée de capsules l’ignore).
+// Son lien ramène aux Projets choisis (#projets) ; ?projet=<id> dit d’où l’on vient : la rangée des projets (projets.js) s’ouvre sur lui.
 (() => {
   // Ouverte depuis Topiary, la landing commence tout en haut. Le lecteur d'artefacts peut reposer la position de
   // défilement de la page d'où l'on vient (la section des projets, bien plus bas) : tant que le visiteur n'a pas

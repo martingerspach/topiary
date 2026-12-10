@@ -37,7 +37,11 @@
     near: 0.2,         // part d'encre de la paroi contre la face…
     far: 0.115,        // … et au fond
     light: [-0.42, -0.91], relief: 0.3, // lumière venue du haut à gauche ; écart de teinte entre parois éclairées et à l'ombre
-    grow: 1500,        // l'épaisseur pousse en 1,5 s
+    // La haie pousse de gauche à droite (2026-12-10) : après « delay », une vague traverse le mot en « sweep » ; à son
+    // passage, chaque tranche du mot prend son épaisseur en « rise », avec un léger dépassement qui se résorbe. Le mot
+    // lui-même se dévoile dans le même sens juste avant (reveal.css, .sig-in). Tout est posé 1,2 s après le départ,
+    // et la désintégration au survol est prête dans la foulée (desint/desint.js attend « topiary:sig-rest »).
+    grow: { delay: 70, sweep: 500, rise: 620 },
     // Les enfants sont retirés du hero pour le moment (2026-10-29, à la demande de l'utilisateur) : leurs tracés restent
     // ci-dessous et dans archive/2026-10-29-enfants/ ; true les remet (intro, balancement, désintégration compris)
     kids: false,
@@ -94,9 +98,17 @@ void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2
 precision highp float;
 uniform sampler2D uC, uS;  // couverture des lettres (px d'appareil) ; distance signée à leur bord (grille deux fois plus lâche)
 uniform vec2 uDev, uSd, uV, uLight;
-uniform float uD, uDmax, uD0;
+uniform float uDmax, uD0;
+uniform vec4 uWave;        // la vague de pousse : bord gauche du mot (px), 1 / largeur du mot, avancée de la vague, pente
 uniform vec3 uPaper, uInk, uTone;
 out vec4 o;
+float uD;                  // profondeur de la haie pour ce pixel
+// Part de la pousse accomplie (0 à 1, avec un dépassement de 4,5 % vers les trois quarts) pour une face située en x
+float grown(float x) {
+  float t = clamp(uWave.z - (x - uWave.x) * uWave.y * uWave.w, 0.0, 1.0);
+  float a = clamp(t / 0.72, 0.0, 1.0), s = sin(3.14159265 * clamp((t - 0.5) * 2.0, 0.0, 1.0));
+  return a * a * a * (a * (a * 6.0 - 15.0) + 10.0) + 0.045 * s * s;
+}
 float cov(vec2 p) { return texture(uC, p / uDev).r; }
 float dist(vec2 p) { return texture(uS, p / uSd).r; }
 // De p, on remonte vers la face (-uV) : la couverture la plus forte rencontrée donne l'anticrénelage des bords,
@@ -134,6 +146,11 @@ vec3 shade(vec2 p, float dep) {
 }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uDev.y - gl_FragCoord.y);
+  // La profondeur vue en p est celle de la face d'où part la paroi, plus à gauche (point fixe, trois pas suffisent :
+  // la vague est bien plus large que la haie n'est profonde)
+  uD = uDmax * grown(p.x);
+  uD = uDmax * grown(p.x - uD * uV.x);
+  uD = max(0.01, uDmax * grown(p.x - uD * uV.x));
   vec2 m = march(p);
   float fw = fwidth(m.y);
   if (m.x <= 0.002) { o = vec4(0.0); return; }
@@ -149,7 +166,7 @@ void main() {
   col += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
   o = vec4(col * m.x, m.x);
 }`;
-    const NAMES = ['uC', 'uS', 'uDev', 'uSd', 'uV', 'uLight', 'uD', 'uDmax', 'uD0', 'uPaper', 'uInk', 'uTone'];
+    const NAMES = ['uC', 'uS', 'uDev', 'uSd', 'uV', 'uLight', 'uWave', 'uDmax', 'uD0', 'uPaper', 'uInk', 'uTone'];
     let R0 = null;
     function make() {
       const cv = document.createElement('canvas');
@@ -206,8 +223,9 @@ void main() {
       });
       r.last = -1;
     }
-    function draw(r, s, depth, C) {
-      const gl = r.gl, L = r.loc, key = `${depth}|${C.paper}|${C.ink}`;
+    // head : avancée de la vague de pousse (0 : rien n'a poussé ; au-delà de 1 + slope : tout est poussé)
+    function draw(r, s, head, slope, C) {
+      const gl = r.gl, L = r.loc, key = `${head}|${C.paper}|${C.ink}`;
       if (key === r.last) return;
       r.last = key;
       gl.useProgram(r.prog);
@@ -218,7 +236,7 @@ void main() {
       gl.uniform2f(L.uV, s.v[0], s.v[1]);
       const ll = Math.hypot(BUIS.light[0], BUIS.light[1]);
       gl.uniform2f(L.uLight, BUIS.light[0] / ll, BUIS.light[1] / ll);
-      gl.uniform1f(L.uD, Math.max(0.01, s.Dpx * s.dpr * depth));
+      gl.uniform4f(L.uWave, (s.m.x - s.box.x) * s.dpr, 1 / (s.m.w * s.dpr), head, slope);
       gl.uniform1f(L.uDmax, s.Dpx * s.dpr);
       gl.uniform1f(L.uD0, 0.75);
       gl.uniform3fv(L.uPaper, rgbOf(C.paper));
@@ -226,7 +244,7 @@ void main() {
       gl.uniform3f(L.uTone, BUIS.near, BUIS.far, BUIS.relief);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      if (depth > 0) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (head > 0) gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     return { get, show, hide, upload, draw };
   })();
@@ -329,13 +347,15 @@ void main() {
   R({
     id: 'buis', name: 'Lettres de buis',
     idea: 'Le mot devient une haie de buis taillée en lettres : il prend de l’épaisseur vers l’arrière, comme un massif vu de trois quarts. Sur le « o », un enfant est assis comme sur un croissant de lune, les jambes qui pendent devant la lettre ; au creux du « p », un autre se la coule douce, les genoux levés.',
-    duration: BUIS.child.swing[0] + BUIS.child.swing[1] + 50, clear: { mark: false },
+    // Sans les enfants, l'ouverture s'arrête quand la haie a poussé ; avec eux, quand la jambe a fini de balancer
+    duration: BUIS.kids ? BUIS.child.swing[0] + BUIS.child.swing[1] + 50 : BUIS.grow.delay + BUIS.grow.sweep + BUIS.grow.rise + 40, clear: { mark: false },
     setup(G) {
       const m = G.mark, dpr = Math.min(2, devicePixelRatio || 1);
       const a = (BUIS.angle * Math.PI) / 180, v = [Math.cos(a), Math.sin(a)], Dpx = BUIS.depth * m.k;
       // Boîte de travail : l'encre du mot prolongée de la profondeur vers l'arrière, et une marge (px CSS de la capsule)
-      const x0 = Math.floor(m.x - 3), y0 = Math.floor(m.y + v[1] * Dpx - 3);
-      const box = { x: x0, y: y0, w: Math.ceil(m.x + m.w + v[0] * Dpx + 3) - x0, h: Math.ceil(m.y + m.h + 3) - y0 };
+      // (la profondeur compte 5 % de plus : le dépassement de la pousse)
+      const x0 = Math.floor(m.x - 3), y0 = Math.floor(m.y + v[1] * Dpx * 1.05 - 3);
+      const box = { x: x0, y: y0, w: Math.ceil(m.x + m.w + v[0] * Dpx * 1.05 + 3) - x0, h: Math.ceil(m.y + m.h + 3) - y0 };
       const W = Math.round(box.w * dpr), H = Math.round(box.h * dpr);
       // Sous 20 px de haut (téléphone couché), les enfants ne seraient que des taches ; et ils épousent les glyphes d'Onest :
       // avec une autre police du panneau, on ne les pose pas
@@ -381,10 +401,14 @@ void main() {
     },
     draw(ctx, G, t, s, C, k) {
       if (!s) return;
-      const depth = k.smoother(k.prog(t, 0, BUIS.grow));
+      // La vague : son avancée vaut 0 au départ et 1 + slope quand la dernière tranche, à droite, a fini de pousser
+      const W = BUIS.grow, slope = W.sweep / W.rise;
+      const head = t === Infinity ? 2 + slope : Math.max(0, (t - W.delay) / W.rise);
+      // … et, pour ce qui ne suit pas la vague (repli sans WebGL2, enfants), la pousse au milieu du mot
+      const depth = k.smoother(k.clamp(head - 0.5 * slope));
       if (s.gl && !s.gl.lost) {
         BUIS_GL.show(s.gl, s.box);
-        BUIS_GL.draw(s.gl, s, depth, C);
+        BUIS_GL.draw(s.gl, s, head, slope, C);
       } else {
         BUIS_GL.hide();
         buis2D(ctx, s, depth, C, k);
