@@ -218,7 +218,7 @@
     [prev, next].forEach((b) => { if (b) b.hidden = false; });
     const from = new URLSearchParams(location.search).get('projet');
     const i = from ? items.findIndex((el) => el.dataset.projet === from) : -1;
-    if (i >= V) p = target = i - 1; // le projet d'où l'on revient, avec son voisin de gauche
+    if (i >= V) p = target = V > 1 ? i - 1 : i; // le projet d'où l'on revient, avec son voisin de gauche s'il a la place
     place();
   }
   if (!measure()) return;

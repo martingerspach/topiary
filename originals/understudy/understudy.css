@@ -1,5 +1,5 @@
-/* Understudy v2: the evening's programme. Warm paper and ink, the house goes dark for Act II,
-   phosphor exists only inside the screen. Contrasts computed by _tools/palette.py. */
+/* Understudy: one morning, from the poster to the ticket. Warm paper and ink, the house goes dark for Act II,
+   phosphor exists only inside the screens. Contrasts computed by _tools/palette.py. */
 
 @font-face { font-family: "Caslon Display"; src: url(fonts/caslon-display-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Caslon Text"; src: url(fonts/caslon-text-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
@@ -19,12 +19,14 @@
   --house: #100E0B;
   --house-text: #ECE5D6;
   --house-2: #A9A191;
-  --phosphor: #36DC6D;
   --screen: #03110A;
   --f-display: "Caslon Display", "Libre Caslon Display", Georgia, serif;
   --f-text: "Caslon Text", "Libre Caslon Text", Georgia, serif;
   --f-type: "Courier Prime", "Courier New", monospace;
-  --ease: cubic-bezier(.22, .7, .18, 1);
+  /* the motion's grammar. Two curves: what moves arrives (--ease), what is lit breathes (--glow). Two durations: --quick
+     answers the pointer, --slow is the time of a gesture; the clerk's exposure (2.1 s) is the one exception. The scroll
+     moves things linearly, on the compositor. In JS: minimum-jerk strokes for the hands, 160 ms for a new screen */
+  --ease: cubic-bezier(.22, .7, .18, 1); --glow: cubic-bezier(.4, 0, .2, 1); --quick: .3s; --slow: .9s;
   --gutter: clamp(16px, 4vw, 56px);
   --frame: clamp(10px, 1.4vw, 20px);
   --mast: 72px;
@@ -42,7 +44,7 @@ img, canvas, svg { display: block; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .nw { white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: fixed; left: 12px; top: 12px; z-index: 40; padding: 12px 18px; background: var(--ink); color: var(--paper); text-decoration: none; transform: translateY(-180%); transition: transform .3s var(--ease); }
+.skip { position: fixed; left: 12px; top: 12px; z-index: 40; padding: 12px 18px; background: var(--ink); color: var(--paper); text-decoration: none; transform: translateY(-180%); transition: transform var(--quick) var(--ease); }
 .skip:focus { transform: none; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .preload *, .preload *::before, .preload *::after { transition: none !important; }
@@ -63,70 +65,85 @@ img, canvas, svg { display: block; }
 .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; border: 0; border-radius: 0;
   font: 700 16px/1 var(--f-type); letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
   color: var(--ink); background: var(--face); box-shadow: 0 0 0 1px var(--bev-dk), var(--raised);
-  transition: background-color .45s ease-out; }
+  transition: background-color var(--quick) var(--glow); }
 .btn::after { content: ""; position: absolute; inset: 5px; border: 1px dotted var(--ink); opacity: 0; pointer-events: none; }
 @media (hover: hover) { .btn:hover { background: var(--face-hi); } }
 /* hot-tracking, the way the old software lit the button under the pointer: a warm line along the inside of the bottom
    bevel, in the slip's yellow, lit slowly and put out more slowly still */
 .btn::before, .cue-key::before { content: ""; position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; background: var(--hot); pointer-events: none;
-  opacity: 0; transition: opacity .7s cubic-bezier(.4, 0, .2, 1); }
-@media (hover: hover) and (pointer: fine) { .btn:hover::before, .cue-key:hover::before { opacity: 1; transition-duration: .45s; } }
+  opacity: 0; transition: opacity var(--slow) var(--glow); }
+@media (hover: hover) and (pointer: fine) { .btn:hover::before, .cue-key:hover::before { opacity: 1; transition-duration: var(--quick); } }
 .btn:active::before, .cue-key:active::before { bottom: 1px; }
 @media (prefers-reduced-motion: reduce) { .btn::before, .cue-key::before { transition: none; } }
 .btn:active { box-shadow: 0 0 0 1px var(--bev-dk), var(--sunken); padding: 1px 25px 0 27px; background: var(--face); }
 .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .btn:focus-visible::after { opacity: 1; }
+main [tabindex="-1"]:focus-visible { outline: none; }   /* an act the programme hands the focus to: not a control */
 .btn--small { min-height: 42px; padding: 0 18px; font-size: 15px; }
 .btn--small:active { padding: 1px 17px 0 19px; }
-.btn--plain { box-shadow: var(--raised); }
-.btn--plain:active { box-shadow: var(--sunken); }
-.on-dark .btn:focus-visible, .btn.on-dark:focus-visible { outline-color: var(--house-text); }
 .link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; white-space: nowrap; }
 @media (hover: hover) { .link:hover { text-decoration-thickness: 2px; } }
 .link:focus-visible, .mast-nav a:not(.btn):focus-visible, .mast-prog:focus-visible, .mast-logo:focus-visible { outline: 2px dotted currentColor; outline-offset: 4px; }
 .mast-nav a:not(.btn):focus-visible { transition: none; }
 
 /* The stage manager's key: the same bevel at keyboard scale */
-.cue-key { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 168px; min-height: 56px; padding: 0 30px; border: 0; border-radius: 0; cursor: pointer;
-  font: 700 19px/1 var(--f-type); color: var(--ink); background: var(--face); box-shadow: 0 0 0 1px #000, var(--raised); transition: background-color .14s ease-out; }
+.cue-key { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 132px; min-height: 44px; padding: 0 24px; border: 0; border-radius: 0; cursor: pointer;
+  font: 700 17px/1 var(--f-type); color: var(--ink); background: var(--face); box-shadow: 0 0 0 1px #000, var(--raised); transition: background-color var(--quick) var(--glow), color var(--quick) var(--glow); }
+/* while it plays: the same key, unlit */
+.cue-key.is-playing { color: #CFC6B4; background: #2A2620; box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #4A443A, inset -1px -1px 0 #000, inset 2px 2px 0 #38332B, inset -2px -2px 0 #1D1A15; }
+.cue-key.is-playing::after { border-color: #CFC6B4; }
+@media (hover: hover) { .cue-key.is-playing:hover { background: #353028; } }
 .cue-key::after { content: ""; position: absolute; inset: 6px; border: 1px dotted var(--ink); opacity: 0; pointer-events: none; }
-@media (hover: hover) { .cue-key:hover { background: var(--face-hi); transition-duration: .3s; } }
-.cue-key:active { box-shadow: 0 0 0 1px #000, var(--sunken); padding: 1px 29px 0 31px; }
+@media (hover: hover) { .cue-key:hover { background: var(--face-hi); } }
+.cue-key:active { box-shadow: 0 0 0 1px #000, var(--sunken); padding: 1px 23px 0 25px; }
 .cue-key:focus-visible { outline: 2px solid var(--house-text); outline-offset: 4px; }
 .cue-key:focus-visible::after { opacity: 1; }
 
 /* ---------- Masthead ---------- */
-.mast { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: var(--mast); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 0 var(--gutter);
-  color: var(--ink); background: var(--paper); isolation: isolate; transform: translateY(0); transition: transform .5s var(--ease); }
+.mast { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: var(--mast); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 0 var(--frame);
+  color: var(--ink); background: var(--paper); isolation: isolate; }
 .mast::after, .mast::before { content: ""; position: absolute; left: var(--frame); right: var(--frame); bottom: 0; height: 1px; background: currentColor; opacity: .9; }
 .mast::before { bottom: 3.5px; height: 1.5px; }
-.mast-logo { justify-self: center; display: block; color: inherit; transition: transform .5s var(--ease), opacity .3s var(--ease); transform-origin: 50% 70%; }
-/* hidden from the first paint while the programme's title is in view; the script shows it once the title has passed */
-.js .mast-logo { opacity: 0; }
-.js .mast.bill-gone .mast-logo { opacity: 1; }
-/* a focused wordmark is always shown (an !important declaration also outranks the scroll animation) */
-.mast-logo:focus-visible { opacity: 1 !important; }
+.mast-logo { justify-self: center; display: block; color: inherit; transform-origin: 50% 70%; }
 .mast-logo svg { height: 30px; width: auto; aspect-ratio: 5884 / 1090; }
 .mast-nav { display: flex; align-items: center; gap: 30px; }
 .mast-nav--r { justify-self: end; }
-.mast-nav a:not(.btn) { color: inherit; text-decoration: none; font-size: 17px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size .9s var(--ease); }
-@media (hover: hover) { .mast-nav a:not(.btn):hover { background-size: 100% 1px; transition-duration: .45s; } }
-.mast-nav { transition: transform .5s var(--ease); }
+.mast-nav a:not(.btn) { color: inherit; text-decoration: none; font-size: 17px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size var(--slow) var(--ease); }
+@media (hover: hover) { .mast-nav a:not(.btn):hover { background-size: 100% 1px; transition-duration: var(--quick); } }
+/* the language, beside the main button: the masthead's own type, the page's language in full ink, the other one in
+   graphite (4.7:1 on the shaded paper) with the links' line under it on hover. Shown in the portfolio, the landing leaves
+   it to the portfolio's bar and the masthead is the one it had before */
+.mast-end { justify-self: end; display: flex; align-items: center; gap: 24px; }
+.lang { display: flex; align-items: center; gap: 6px; font-size: 17px; }
+.lang__on, .lang__to { min-width: 26px; padding-bottom: 2px; text-align: center; }
+.lang__to { position: relative; color: var(--graphite); text-decoration: none; background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat; transition: background-size var(--slow) var(--ease), color var(--quick) var(--glow); }
+.lang__to::after { content: ""; position: absolute; inset: -8px -3px; }
+@media (hover: hover) { .lang__to:hover { color: var(--ink); background-size: 22px 1px; transition-duration: var(--quick); } }
+.lang__to:focus-visible { outline: 2px dotted currentColor; outline-offset: 2px; color: var(--ink); transition: none; }
+.is-framed .lang { display: none; }
 .mast-home, .mast-prog { display: none; }
 @media (max-width: 900px) {
-  .mast { gap: 8px; padding: 0 12px; }
+  .mast { gap: 8px; padding: 0 var(--frame); }
   .mast-nav { display: none; }
-  .mast-home { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }
+  .mast-home { display: grid; place-items: center start; width: 44px; height: 44px; color: inherit; }
   .mast-home svg { width: 26px; height: 26px; }
   .mast-logo svg { height: 22px; }
   .mast { grid-template-columns: 1fr auto 1fr; }
   .mast-home { justify-self: start; }
-  .mast-prog { display: block; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; cursor: pointer;
+  .mast-prog { display: block; justify-self: end; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
     font: 400 17px/44px var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
   .mast::after, .mast::before { left: var(--frame); right: var(--frame); }
+  /* the language stands beside the mark, so the wordmark keeps the middle; on phones, the other language alone */
+  .mast-end { display: contents; }
+  .mast-home, .lang { grid-area: 1 / 1; }
+  .mast-logo { grid-area: 1 / 2; }
+  .mast-prog { grid-area: 1 / 3; }
+  .lang { justify-self: start; margin-left: 50px; gap: 0; }
+  .lang__on, .lang__to { display: grid; place-items: center; min-width: 40px; min-height: 44px; padding: 0; line-height: 44px; }
+  .lang__to { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
   /* touch targets: the wordmark's link as tall as the masthead's other controls (44 px), the programme's close key too */
   .mast-logo { display: grid; place-items: center; min-height: 44px; }
-  .prog-x { height: 44px; }
+  .prog-bar .prog-x { height: 44px; }
   /* the page stays still behind the open programme (a drag on the dimmed page used to scroll it) */
   html:has(.prog[open]) { overflow: hidden; }
 }
@@ -155,41 +172,46 @@ img, canvas, svg { display: block; }
 .prog li span:last-child { font-size: 18px; line-height: 1.5; }
 .prog .btn { justify-self: center; margin-top: 20px; }
 
+/* held sideways, it stands whole in the window */
+@media (max-height: 400px) { .prog-in { padding-bottom: 14px; } .prog li a { padding-block: 9px; } .prog .btn { margin-top: 12px; } }
+
 main { display: block; padding-top: var(--mast); }
 
-/* ---------- 1. Cover: the poster, the stage with its curtain up ---------- */
-.cover { --bill: clamp(108px, 16svh, 168px); position: relative; padding: 0 var(--frame); }
-/* the programme's title, printed on the paper above the cover picture */
-.bill { height: var(--bill); display: grid; place-content: center; justify-items: center; gap: clamp(6px, 1.1svh, 12px); text-align: center; }
-.bill-word { height: calc(var(--bill) * .5); width: auto; aspect-ratio: 4473 / 967; color: var(--ink); }
-.bill-line { font: 400 clamp(17px, 1.35vw, 20px)/1.2 var(--f-text); color: var(--ink-2); }
-.stage { position: relative; height: calc(100svh - var(--mast) - var(--frame) - var(--bill)); min-height: min(440px, max(340px, 100svh - 220px)); max-height: 1060px; background: var(--ink); color: var(--house-text); container-type: size; overflow: hidden; }
+/* ---------- 1. Cover: the title is printed on the paper, the photo stands bare under it ----------
+   The title's ink runs from one edge of the photo to the other: its size is the measure divided by the length of the
+   sentence (in ems, read from the font), minus the side bearings. A low window caps it by the height. */
+.cover { position: relative; scroll-margin-top: 16px; padding: 0 var(--frame); --line: 15.76; --pair: 10.72; --words: 5.24; --bear: .062em; }
+@supports (-moz-appearance: none) { .cover { --line: 15.83; } }   /* Firefox sets the English title a hair wider */
+html[lang="fr"] .cover { --line: 19.57; --pair: 10.37; --words: 5.8; --bear: .016em; }
+.cover-fold { display: flex; flex-direction: column; min-height: calc(100svh - var(--mast) - var(--frame)); }
+.bill { container-type: inline-size; padding: clamp(14px, 2.2svh, 26px) 0 clamp(14px, 1.9svh, 20px); }
+.bill h1 { font: 400 min(calc(100cqw / var(--line)), 17svh)/.98 var(--f-display); letter-spacing: -.012em; margin: 0 max(-.15em, -1 * var(--frame)) 0 calc(-1 * var(--bear)); overflow-wrap: break-word; color: var(--ink); }   /* (a hair wider than its line: rounding never turns it to a second one) */
+.bill-row { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-top: clamp(14px, 2.4svh, 26px); }
+.bill .btn { margin-inline: 1px; }   /* its outline is drawn outside: the ink line stands on the photo's edge */
+.cover-sub { font-size: clamp(17px, 1.05vw, 24px); line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+.stage { position: relative; flex: 1 1 auto; min-height: min(440px, max(300px, 100svh - 480px)); background: var(--ink); container-type: size; overflow: hidden; }
 .stage-photo { position: absolute; inset: 0; overflow: hidden; container-type: size; }
 .ph { position: absolute; aspect-ratio: 1456 / 816; width: max(100cqw, 178.43cqh);
   left: calc((100cqw - max(100cqw, 178.43cqh)) * .44); top: max(calc((100cqh - max(100cqw, 178.43cqh) / 1.7843) * .32), calc(max(100cqw, 178.43cqh) / 1.7843 * -.035)); }
 .ph img { width: 100%; height: 100%; max-width: none; }
+/* the same frame with nobody at the desk: only the part the clerk filled, its sides feathered (img/chair-*.webp) */
+.ph .vacant, .ph .exposure { position: absolute; left: 30%; top: 0; width: 55%; height: 100%; pointer-events: none; }
+.vacant { opacity: 0; }
+/* and once more over it, for the opening: the page opens on the empty room, then the clerk comes up on the picture */
+.exposure { opacity: 0; transition: opacity 2.1s var(--glow); }
+.room .exposure { opacity: 1; transition: none; }
 .crt { position: absolute; left: 25%; top: 26.72%; width: 11.2%; height: 23.04%; border-radius: 6% / 5%; filter: blur(.8px); }   /* the script scales the blur with the screen's size */
-.stage-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(0deg, rgb(26 22 17 / .95) 0, rgb(26 22 17 / .91) 24%, rgb(26 22 17 / .83) 38%, rgb(26 22 17 / .66) 50%, rgb(26 22 17 / .4) 60%, rgb(26 22 17 / .16) 68%, rgb(26 22 17 / .04) 74%, rgb(26 22 17 / 0) 78%); }
-/* low landscape stages: the title climbs higher on the photo, so the veil does too */
-@container (min-aspect-ratio: 1 / 1) and (max-height: 540px) {
-  .stage-photo::after { background: linear-gradient(0deg, rgb(26 22 17 / .95) 0, rgb(26 22 17 / .92) 30%, rgb(26 22 17 / .86) 46%, rgb(26 22 17 / .74) 58%, rgb(26 22 17 / .5) 68%, rgb(26 22 17 / .22) 76%, rgb(26 22 17 / .06) 82%, rgb(26 22 17 / 0) 86%); }
+/* upright windows: two lines, then a line for every two or three words; the longest still runs from edge to edge */
+@media (max-aspect-ratio: 1.12 / 1), (max-width: 820px) {
+  .bill h1 { font-size: calc(100cqw / var(--pair)); }
+  .bill h1 .l { display: block; }
 }
-@container (max-aspect-ratio: 1 / 1) {
-  .stage-photo { --ph: 64; }
-  .ph { width: calc(var(--ph) * 1cqh * 1.7843); top: 0; left: calc((100cqw - var(--ph) * 1cqh * 1.7843) * .43); }
-  .stage-photo::after { background: linear-gradient(0deg, rgb(26 22 17) 0, rgb(26 22 17) calc((100 - var(--ph)) * 1%), rgb(26 22 17 / .82) calc((106 - var(--ph)) * 1%), rgb(26 22 17 / .45) calc((114 - var(--ph)) * 1%), rgb(26 22 17 / .12) calc((122 - var(--ph)) * 1%), rgb(26 22 17 / 0) calc((130 - var(--ph)) * 1%)); }
+@media (max-width: 640px) {
+  .bill { padding: 18px 0 20px; }
+  .cover, html[lang="fr"] .cover { --bear: .031em; }
+  .bill h1 { font-size: calc(100cqw / var(--words)); letter-spacing: -.018em; margin-right: 0; }
+  .bill-row { flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 14px; }
 }
-@container (max-aspect-ratio: 1 / 1) and (max-height: 620px) { .stage-photo { --ph: 48; } }
-@container (max-aspect-ratio: 1 / 1) and (max-height: 520px) { .stage-photo { --ph: 38; } }
-.cover-copy { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(clamp(30px, 6cqh, 72px) + 34px); display: grid; justify-items: center; gap: clamp(14px, 2.4cqh, 24px); padding: 0 clamp(20px, 6cqw, 96px); text-align: center; }
-.cover h1 { font: 400 clamp(38px, min(5.2cqw, 9.6cqh), 84px)/1.02 var(--f-display); letter-spacing: -.012em; text-wrap: balance; max-width: 14em; }
-.cover h1 .l { display: block; }
-.cover-sub { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; color: #DDD5C5; max-width: 46em; text-wrap: balance; }
-.cover .btn { margin-top: clamp(2px, 1cqh, 10px); }
-@container (max-height: 620px) { .cover h1 { font-size: clamp(34px, min(5cqw, 8.6cqh), 60px); } .cover-copy { gap: 12px; } }
-@container (max-aspect-ratio: 1 / 1) { .cover h1 { font-size: clamp(36px, 8.4cqw, 64px); } }
-
 /* The insert slip, slipped in askew over the foot of the cover */
 .slip { position: relative; z-index: 5; width: min(540px, calc(100% - 2 * var(--gutter))); margin: calc(var(--frame) - 38px) auto 0; padding: 44px clamp(20px, 5vw, 44px) 38px; text-align: center;
   background: var(--slip); color: var(--ink); rotate: -1.6deg;
@@ -199,198 +221,312 @@ main { display: block; padding-top: var(--mast); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .slip { animation: slip-in linear both; animation-timeline: view(); animation-range: entry 10% cover 46%; }
-    @keyframes slip-in { from { translate: 0 26px; rotate: -3.2deg; } to { translate: 0 0; rotate: -1.6deg; } }
+    @keyframes slip-in { from { translate: 0 64px; rotate: -3.2deg; } to { translate: 0 0; rotate: -1.6deg; } }
   }
 }
 
 /* ---------- Acts: shared head ---------- */
 .act { position: relative; padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(48px, 6vw, 84px); }
 .act-head { display: grid; justify-items: center; text-align: center; gap: clamp(12px, 1.6vw, 20px); margin: 0 auto clamp(28px, 3.4vw, 44px); max-width: 760px; }
-.act-head h2 { display: grid; justify-items: center; gap: 14px; font-weight: 400; }
-.act-no { font: 400 clamp(60px, 7.4vw, 108px)/.95 var(--f-display); letter-spacing: -.01em; }
-.act-name { font: 400 clamp(26px, 2.8vw, 38px)/1.1 var(--f-display); }
-.act-lead { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--ink-2); max-width: 30em; text-wrap: balance; }
+.act-head h2 { display: grid; justify-items: inherit; gap: clamp(16px, 1.7vw, 30px); font-weight: 400; }
+.act-no { font: 400 clamp(76px, min(10.4vw, 19svh), 280px)/.8 var(--f-display); letter-spacing: -.02em; }
+.act-name { font: 400 clamp(26px, 2.8vw, max(42px, 2.1vw))/1.1 var(--f-display); }
+.act-lead { font-size: clamp(18px, 1.5vw, max(22px, 1.12vw)); line-height: 1.5; color: var(--ink-2); max-width: 30em; text-wrap: balance; }
+.act--2 .act-lead { max-width: 100%; }   /* one line on a desktop window */
 
 /* ---------- 2. Act I: the script ---------- */
-.script { position: relative; width: min(720px, 100%); margin: 0 auto; }
-.page { position: relative; background: var(--sheet); color: var(--ink); padding: clamp(40px, 6vw, 72px) clamp(22px, 6vw, 72px) clamp(44px, 6vw, 76px) clamp(48px, 9vw, 104px);
-  font: 400 clamp(15px, 1.5vw, 17px)/1.6 var(--f-type);
-  box-shadow: 0 1px 0 rgb(26 22 17 / .08), 0 1px 3px rgb(26 22 17 / .14); }
-.page > p + p { margin-top: .1em; }
-.page .pg { position: absolute; z-index: 1; top: clamp(18px, 3vw, 30px); right: clamp(18px, 3vw, 34px); }
-.page .slug { font-weight: 700; margin-bottom: 1.1em; }
-.page .dir { margin: 1.1em 0; max-width: 34em; }
-.page .cue { margin-top: 1.1em; padding-left: 38%; }
-.page .par { padding-left: 27%; max-width: 72%; }
-.page .dia { padding-left: 18%; max-width: 80%; }
+/* one plate at the cover's measure: the green screen seen so close that your hand fills it, and the script it writes laid
+   on it. The title and its sentence stand in one row over the plate, the sheet rises beside them: the screen, the sheet
+   and the words that explain them are in one window. understudy.js sizes the letters of the glass on the room the sheet
+   leaves them */
+.act--1 { --pad: clamp(64px, 9svh, 104px); --in: clamp(16px, 3vw, 76px); --fs: clamp(15px, min(1.24vw, 2.26svh), 28px); --ml: 5.4em;
+  padding: var(--pad) var(--frame) 0; scroll-margin-top: calc(28px - var(--pad)); }   /* its links land on the title */
+.lesson { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; min-height: min(100svh - 108px, 62vw); }
+.act--1 .act-head { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; justify-items: start; column-gap: clamp(24px, 3vw, 64px); max-width: none; margin: 0 clamp(24px, 3vw, 64px) clamp(16px, 2.6svh, 28px) 0; text-align: left; }
+.act--1 .act-head h2 { display: contents; }
+.act--1 .act-no { grid-area: 1 / 1 / 3 / 2; margin-left: .034em; }   /* its serif on the plate's edge */
+.act--1 .act-name { align-self: end; }
+.act--1 .act-lead { margin-bottom: -.28em; text-wrap: pretty; }
+.act--1 .act-head { row-gap: clamp(4px, .8svh, 10px); }
+.tube { grid-area: 2 / 1 / 3 / 3; position: relative; overflow: hidden; background: #03110A; box-shadow: -1px -1px 0 0 var(--bev-sh), -2px -2px 0 0 var(--bev-hi); }
+.tube canvas { position: absolute; left: 0; top: 0; }
+.script { grid-area: 1 / 2 / 3 / 3; position: relative; z-index: 1; margin: 0 var(--in) var(--in) 0; }
+.page { position: relative; height: 100%; background: var(--sheet); color: var(--ink); padding: 2.3em 2.4em 2.4em var(--ml); font: 400 var(--fs)/1.58 var(--f-type);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--bev-sh), 0 0 0 1px var(--ink), 3px 3px 0 0 #000; }
+.page .pg { position: absolute; z-index: 1; top: 2.3em; right: 2.4em; }   /* on the line of the scene's heading */
+.typo { width: 36ch; box-sizing: content-box; margin-left: calc(-1 * var(--ml)); padding-left: var(--ml); }
+.typo p { position: relative; -webkit-text-stroke: .034em currentColor; }   /* a fresh ribbon: the face is thin at this size */
+.typo b { white-space: nowrap; }
+.typo .slug, .typo b { font-weight: 700; -webkit-text-stroke-width: .008em; }
+.typo .cue { margin-top: 1.12em; padding-left: 12ch; }
+.typo .par { padding-left: 2ch; }
+.typo .dir { margin-top: 1.12em; text-wrap: pretty; }
+.typo .dir + .dir { margin-top: .5em; }
+/* a blank in the margin for each line that waits for your word; the pencil ticks it */
+.typo [data-tick]::before { content: ""; position: absolute; left: calc(1.5em - var(--ml)); top: 1.2em; width: 2.1em; border-top: max(1px, .095em) solid var(--ink); }
+/* what has not been typed yet is blank paper; so is the insert slip's name, waiting on its line */
+::highlight(us-blank), ::highlight(us-name) { color: transparent; -webkit-text-stroke-color: transparent; text-shadow: none; }
+/* Safari strokes the letters a highlight makes transparent, and showed the whole script in outline before it was typed: there,
+   the ribbon's ink is a shadow, which the highlight takes away with the letters */
+@supports (stroke-color: red) {
+  .typo p { -webkit-text-stroke: 0; text-shadow: .017em 0 currentColor, -.017em 0 currentColor; }
+  .typo .slug, .typo b { -webkit-text-stroke-width: 0; text-shadow: none; }
+}
 /* the typewriter's ink: a grain tile made once, as a mask (no turbulence filter to compute while scrolling) */
 .typo { -webkit-mask: url(img/typed-grain.webp) 0 0 / 64px 64px repeat; mask: url(img/typed-grain.webp) 0 0 / 64px 64px repeat; }
+/* played again: the old script goes from the sheet first */
+.typo, .pencil { transition: opacity var(--quick) var(--glow); }
+.page.is-blank .typo, .page.is-blank .pencil { opacity: 0; }
+/* the key of the act, the one of Act II, at the foot of the glass (understudy.js places it) */
+.lesson-key { position: absolute; z-index: 2; left: 0; top: 0; visibility: hidden; }
 .pencil { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-@media (max-width: 520px) {
-  .page .cue { padding-left: 30%; }
-  .page .par { padding-left: 14%; max-width: none; }
-  .page .dia { padding-left: 8%; max-width: none; }
+/* low windows (1366 x 654): the sheet closes up, so the glass keeps its last line in the window */
+@media (min-width: 901px) and (max-height: 740px) {
+  .act--1 { --in: 28px; }
+  .page { line-height: 1.4; padding-top: 1.7em; padding-bottom: 1.6em; }
+  .page .pg { top: 1.7em; }
+  .typo .cue, .typo .dir { margin-top: .85em; }
+  .typo .dir + .dir { margin-top: .35em; }
+  .typo [data-tick]::before { top: 1.1em; }
 }
-@media (max-width: 359px) {
-  .page .par { padding-left: 8%; }
-  .page .dia { padding-left: 3%; }
+/* one column: the glass, and the sheet laid across its lower edge */
+@media (max-width: 900px) {
+  .act--1 { --fs: clamp(15px, 2.3vw, 20px); }
+  .lesson { grid-template: none / minmax(0, 1fr); min-height: 0; }
+  .act--1 .act-head, .tube, .script { grid-area: auto; }
+  .act--1 .act-head { margin-right: 0; }
+  .tube { padding-bottom: clamp(16px, 3.4vw, 32px); }   /* under the sheet's upper edge */
+  .tube canvas { position: static; width: 100%; height: auto; aspect-ratio: 39.3 / 17.2; }
+  .script { justify-self: center; margin: calc(-1 * clamp(10px, 3vw, 28px)) 0 0; }
+}
+/* phones held sideways: the whole glass stands in the window */
+@media (min-width: 481px) and (max-width: 900px) and (max-height: 500px) { .tube canvas { width: min(100%, (100svh - var(--mast) - 20px) * 39.3 / 17.2); margin-inline: auto; } }
+@media (max-width: 640px) {
+  .act--1 { --ml: 40px; --pad: 56px; scroll-margin-top: calc(32px - var(--pad)); }
+  .act--1 .act-head { display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: 14px; margin-bottom: 10px; }
+  .act--1 .act-no { grid-area: auto; }
+  .act--1 .act-lead { flex: 1 1 100%; margin: 0; }
+  .script { width: calc(100% - 12px); }
+  .page { padding: 18px 8px 16px var(--ml); line-height: 1.5; }
+  .page .pg { top: 18px; right: 12px; }
+  .typo { width: auto; box-sizing: border-box; }
+  .typo .slug { text-wrap: balance; }
+  .typo .cue { padding-left: 8ch; margin-top: .7em; }
+  .typo .par { padding-left: 0; }
+  .typo .dir { margin-top: .7em; }
+  .typo [data-tick]::before { left: calc(9px - var(--ml)); width: 21px; }
+  .lesson-key, .lesson-key:active { min-width: 0; width: 92px; padding: 0; font-size: 15px; }
+  html[lang="fr"] .lesson-key { width: 78px; }
 }
 
-/* ---------- Passage: no fade. Act II is played on the cover's stage: a black panel set in the paper at the frame's
-   margin, square and sharp. The last page of the script is laid across its edge, half on the paper, half on the stage. ---------- */
-:root { --lap1: clamp(112px, 15vw, 210px); }
-.act--1 { padding-bottom: 0; }
-.act--1 .script { z-index: 2; margin-bottom: calc(-1 * var(--lap1)); }
-.act--1 .page { padding-bottom: clamp(30px, 4vw, 48px); }
-/* the sheet is a window of the old software: a hairline and a hard shadow, no blur. The stages are sunken wells,
-   the same one-pixel bevel as the email field, at the scale of the page (cover, Act II, box office) */
-.act--1 .page { box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--bev-sh), 0 0 0 1px var(--ink), 3px 3px 0 0 #000; }
+/* ---------- The plates: cover, glass, house, morning. Each is sunk into the paper at the frame's margin, square and sharp,
+   with a band of sunlit paper between two of them; no fade ---------- */
 /* the groove: a dark line then a light one on the paper, a black rank inside the stage, its far side catching the light */
 .stage { box-shadow: -1px -1px 0 0 var(--bev-sh), -2px -2px 0 0 var(--bev-hi); }
 .act--2 { box-shadow: 0 -1px 0 0 var(--bev-sh), -1px 0 0 0 var(--bev-sh), 0 -2px 0 0 var(--bev-hi), -2px 0 0 0 var(--bev-hi),
   inset 2px 2px 0 #000, inset -1px 0 0 rgb(236 229 214 / .22); }
-.morning { box-shadow: -1px 0 0 0 var(--bev-sh), -2px 0 0 0 var(--bev-hi), inset 2px 0 0 #000, inset -1px -1px 0 rgb(236 229 214 / .22); }
-/* phones: the sheet takes the stage's own width, its edges continue the panel's */
-/* phones: the sheet stands clear of the stage's sides, so it reads as laid on it */
-@media (max-width: 640px) { .act--1 { padding-inline: calc(var(--frame) + 20px); } .act--1 .page { padding-left: 40px; padding-right: 14px; } }
 
 /* ---------- 3. Act II: the performance ---------- */
-.act--2 { margin-inline: var(--frame); background: var(--house); color: var(--house-text); padding-top: calc(var(--lap1) + clamp(52px, 6.4vw, 92px)); }
+.act--2 { margin: clamp(48px, 9.5svh, 96px) var(--frame) 0; background: var(--house); color: var(--house-text); padding-top: clamp(64px, 7.4vw, 120px); }
 .act--2 .act-lead { color: var(--house-2); }
-.perf { width: min(1040px, 100%, max(480px, (100svh - 372px) * 1.52)); margin: 0 auto; display: grid; justify-items: center; scroll-margin-top: 30px; }
-.surtitle { width: 100%; min-height: calc(2 * 1.5em + 26px); box-sizing: border-box; display: grid; place-items: center; padding: 13px clamp(8px, 3vw, 40px); margin-bottom: clamp(14px, 2vw, 22px);
-  font: 400 clamp(16px, 1.6vw, 19px)/1.5 var(--f-type); color: var(--house-text); text-align: center; text-wrap: balance;
-  border-top: 1px solid color-mix(in oklab, var(--house-text) 22%, transparent); border-bottom: 1px solid color-mix(in oklab, var(--house-text) 22%, transparent); }
+/* (low windows: the screen keeps a width that reads, 7 px a column, and the last rows of the stalls fall under the edge) */
+/* one frame, the stage's: the surtitle hangs in the dark above the screen, the screen fills the opening, the stage
+   manager's key stands on the edge of the stage. The house around them is a picture whose own screen falls on this one (house.js). */
+.perf { --glass: min(1200px, max(480px, min(580px, (100svh - 222px) / .645), (83svh - 258px) / .645)); position: relative; padding-top: 38px; width: min(var(--glass) + 2 * var(--bezel), 100%); --bezel: clamp(8px, 1.4vw, 16px); margin: 0 auto; display: grid; justify-items: center; }
+.surtitle { width: 100%; min-height: 1.5em; display: grid; place-items: end center; padding: 0 var(--bezel); margin-bottom: 8px;
+  font: 400 clamp(16px, 1.6vw, 19px)/1.5 var(--f-type); color: var(--house-text); text-align: center; text-wrap: balance; }
+/* it takes the width of the opening, not the screen's: one line in both languages */
+@media (min-width: 641px) { .surtitle { width: calc(100% + 2 * var(--bezel)); padding: 0; } }
 .surtitle > span { width: 100%; }
 .surtitle .who { color: var(--house-2); }
 .caret { position: relative; }
 .caret::after { content: ""; position: absolute; left: 1px; top: -.02em; width: .55em; height: 1.08em; background: currentColor; }
 .rest { color: transparent; }
-/* the monitor is the house's own screen: no box of its own. Its bezel is the black masking that house.js paints around
-   the glass with the rest of the theatre (same camera), so the frame belongs to the scene; the corners are a projected
-   image's, barely softened */
-.monitor { --bezel: clamp(8px, 1.4vw, 16px); --tube: 2px; position: relative; width: 100%; padding: var(--bezel); background: transparent; }
-.monitor canvas { width: 100%; height: auto; border-radius: var(--tube); background: var(--screen); }
-.monitor::after { content: ""; position: absolute; inset: var(--bezel); border-radius: var(--tube); pointer-events: none;
+/* the monitor is the house's own screen: no box of its own. Its bezel is the black masking of the house's
+   picture (house.js), so the frame belongs to the scene. Its corners are square, a
+   projected image's: rounded, they made the GPU build a program of its own at first sight (two frames of 75 to 170 ms) */
+.monitor { position: relative; width: 100%; padding: var(--bezel); background: transparent; }
+.monitor [data-screen] { width: 100%; height: auto; aspect-ratio: 80 / 51.6; background: var(--screen); outline: 8px solid var(--screen); }   /* the glass goes on a little past the letters */
+.monitor::after { content: ""; position: absolute; inset: calc(var(--bezel) - 8px); pointer-events: none;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .45); }
 /* (no vignette gradient here: the old one never reached its first stop, painted nothing, and its first raster cost a
    35-50 ms frame on the GPU when the act came into view) */
 /* The hand on the glass: a plain arrow and its tag, the way a shared cursor carries its name. Square corners, paper and ink. */
-.glass { position: absolute; inset: var(--bezel); z-index: 1; overflow: hidden; border-radius: var(--tube); pointer-events: none; }
-.hand { position: absolute; left: 0; top: 0; transform: translate(-400px, 0); transition: opacity .1s linear; }
-.hand .arrow { position: absolute; z-index: 1; left: -1px; top: -1px; overflow: visible; transform-origin: 1px 1px; }
+/* the wings: everything that is not on the screen itself. Clipped at the window's sides, where the hand goes for its paper */
+.wings { position: absolute; z-index: 1; top: calc(-1 * var(--wing-y)); bottom: calc(-1 * var(--wing-y)); left: 50%; width: calc(100vw - 2 * var(--frame)); --wing-y: 90px; translate: -50% 0; overflow: clip; pointer-events: none; }
+.trail { position: absolute; left: var(--gx, 0); top: var(--gy, 0); visibility: hidden; }   /* shown only during the two bursts */
+.hand { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+.hand .arrow { position: absolute; z-index: 1; left: -1px; top: -1px; width: 14px; height: 21px; overflow: visible; transform-origin: 1px 1px; }
 .hand .arrow path { fill: var(--sheet); stroke: #000; stroke-width: 1; stroke-linejoin: miter; }
-.tag { position: absolute; left: 0; top: 0; display: grid; margin: 0; padding: 5px 10px 6px; white-space: nowrap; background: var(--sheet); color: var(--ink); font: 400 15px/1.25 var(--f-type); }
+.tag { position: absolute; left: 0; top: 0; display: grid; margin: 0; padding: 7px 10px 4px; white-space: nowrap; background: var(--sheet); color: var(--ink); font: 400 15px/1.25 var(--f-type); }
+/* very wide windows: the screen's letters are about 35 px high there, its line and its hand follow */
+@media (min-width: 2200px) { .surtitle { font-size: 26px; } .act--2 .tag { font-size: 20px; padding: 10px 14px 5px; } .act--2 .hand .arrow { width: 19px; height: 28px; }
+  .act .cue-key { min-width: 172px; min-height: 56px; font-size: 22px; } }
 .tag b { font-weight: 700; }
-.hand.is-compact .tag { padding: 4px 8px 5px; }
-.hand.is-compact [data-act] { display: none; }
+.hand.is-compact .tag { padding: 6px 8px 3px; }
+.hand.is-compact:not(.is-count) [data-act] { display: none; }   /* phones: the name, and the count while the orders go by */
+/* your hand, on the paper of Act I: the same arrow and the same tag, in ink where Understudy's are in paper */
+.hand--you { z-index: 8; pointer-events: none; --k: 1; }
+.hand--you .arrow { width: calc(14px * var(--k)); height: calc(21px * var(--k)); left: calc(-1px * var(--k)); top: calc(-1px * var(--k)); }
+.hand--you .arrow path { fill: var(--ink); stroke: var(--sheet); }
+.hand--you .tag { background: var(--ink); color: var(--sheet); border: 1px solid var(--sheet); font-size: calc(15px * (.5 + .5 * var(--k))); }
+/* the question to Marie: typed on the script's paper and pressed on the glass */
+/* low windows shrink the glass, not the type: the slip then takes more of the screen, but never the Status column of the list */
+.ask { --w: max(calc(var(--gw, 800px) * .355), min(272px, calc(var(--gw, 800px) * .405))); --pad: clamp(11px, calc(var(--gw, 800px) * .024), 20px);
+  position: absolute; left: calc(var(--gx, 0px) + max(var(--gw, 800px) * .98 - var(--w), var(--gw, 800px) * .622)); top: calc(var(--gy, 0px) + var(--gh, 516px) * .31 - max(0px, (660px - var(--gw, 800px)) * .3)); width: var(--w); visibility: hidden; padding: calc(var(--pad) * .8) var(--pad) calc(var(--pad) * .9); will-change: transform; transform-origin: 12% 100%;
+  background: linear-gradient(180deg, #F3EEE2, #FAF7F0 30%, #F6F1E6); color: var(--ink); font: 400 clamp(15px, calc(var(--gw, 800px) * .0195), 20px)/1.45 var(--f-type); text-align: left; text-wrap: pretty; }
+/* the papers' contact shadows are strips of gradient: a blurred box-shadow asks the GPU for a program of its own, compiled
+   the moment the paper comes into view (45 to 70 ms) */
+.ask::after, .postit::after { content: ""; position: absolute; top: 100%; left: 1px; right: 1px; height: 8px; background: linear-gradient(rgb(0 0 0 / .6), rgb(0 0 0 / .18) 40%, transparent); }
+.ask p + p { margin-top: .35em; }
+.ask .ask-to { font-weight: 700; }
 /* Marie's answer: a sticky note pressed on the corner of the monitor, written in pencil */
 /* pressed on the upper right corner, half on the bezel and standing a little above it, where the photo of the box office
    shows it later that morning (the same note, the same corner). It covers the screen's date and clock, which have done
-   their work by 08:40: the journal beside the screen keeps the time of the morning, 06:16 */
-.postit { position: absolute; z-index: 2; top: calc(var(--bezel) * -.55); right: calc(var(--bezel) * .7); width: clamp(96px, 17%, 172px); aspect-ratio: 1;
+   their work by 08:40: the question on the glass keeps the time of the morning, 06:14 */
+.postit { position: absolute; top: calc(var(--gy, 0px) - var(--bezel) * 1.3); left: calc(var(--gx, 0px) + var(--gw, 800px) + var(--bezel) * .3 - var(--note)); --note: clamp(96px, calc(var(--gw, 800px) * .17), 178px); width: var(--note); aspect-ratio: 1;
   background: linear-gradient(180deg, #E9DA9C 0, #ECDDA0 17%, #EFE2A8 78%, #F3E8B6 100%);
-  box-shadow: 0 1px 1px rgb(0 0 0 / .3), 0 12px 12px -12px rgb(0 0 0 / .8);
   transform: rotate(-8deg); transform-origin: 50% 6%; opacity: 0; will-change: transform, opacity; }
 .scrawl { position: absolute; inset: 13% 10% 15% 11%; width: auto; height: auto; color: var(--pencil); overflow: visible; }
-.desk { display: grid; justify-items: center; gap: 20px; margin-top: clamp(18px, 2.4vw, 28px); text-align: center; width: 100%; }
-
-.journal { width: 100%; min-height: calc(2 * 1.45em); max-width: 36em; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; color: var(--house-text); text-wrap: balance; }
-/* wide or short desktop windows, where one column would leave the screen under 55 % of the width (the class is set
-   before the first paint, from the window's shape): the screen as large as the height allows, on the left; the surtitle,
-   the journal under it, and the stage manager's key on the foot of the monitor, in a column on its right */
-/* under the screen, the house keeps a band in proportion to the monitor's width (the same seat as the one-column
-   layout: the eleven rows from the balcony, house.js); 100% here is the act's containing block */
-.split .act--2 { --mon: calc((100svh - 142px) / .645 + 32px);
-  padding-bottom: calc(.23 * min(var(--mon), 100% - 2 * var(--frame) - 2 * var(--gutter) - 552px, 1000px)); }
-/* the screen always stands on the act's axis, under its title: two equal columns flank it, the right one holds the
-   surtitle, the journal and the key (320 px at most), the left one leaves the house in view. Each keeps at least
-   240 px beside its 36 px gap before the screen gives way; where the screen would end up smaller than in one column,
-   the head script and understudy.js choose the one column instead */
-.split .perf { width: 100%; grid-template-columns: minmax(0, 1fr) min(var(--mon), 100% - 552px, 1000px) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto auto 1fr; column-gap: 36px; align-items: start; }
-.split .monitor { grid-column: 2; grid-row: 1 / -1; align-self: center; }
-.split .surtitle { grid-column: 3; grid-row: 2; justify-self: start; max-width: 320px; margin: 0; padding-inline: 0; border-bottom: 0; place-items: start; text-align: left; font-size: 17px; }
-.split .desk { display: contents; }
-.split .desk .journal { grid-column: 3; grid-row: 3; justify-self: start; max-width: 320px; margin-top: 4px; padding-top: 18px; border-top: 1px solid color-mix(in oklab, var(--house-text) 22%, transparent);
-  font-size: 18px; text-align: left; text-wrap: pretty; }
-.split .desk .cue-key { grid-column: 3; grid-row: 4; justify-self: start; margin-top: 26px; }
-.journal time { color: var(--house-2); margin-right: .5em; }
-
-/* ---------- 4. Box office: the morning after, the ticket, the credits. One screen at every size. ---------- */
-.morning { --still-min: clamp(56px, 16svh, 220px); --lap: clamp(36px, 8svh, 104px);
-  position: relative; min-height: calc(100svh - var(--frame)); margin: 0 var(--frame) var(--frame); display: grid; grid-template-rows: minmax(var(--still-min), 1fr) auto auto; justify-items: center;
-  padding: var(--mast) 0 clamp(14px, 2.6svh, 30px); background: var(--house); color: var(--house-text); overflow: clip; }
-.still { position: relative; width: 100%; margin: 0 0 calc(-1 * var(--lap)); overflow: hidden; container-type: size; }
-.still img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 30% 40%; }
-/* the story of the photo is the screen and Marie's note (y 310 to 745 of the 976 px picture): the crop keeps them whole
-   in the band the ticket leaves free, centred there; when the band is too low for both, the note and the top of the
-   screen stay in view */
-@supports (width: 1cqh) {
-  .still { --s: max(100cqw / 2400, 100cqh / 976); --band: calc(100cqh - var(--lap)); }
-  .still img { object-position: 30% calc(-1 * clamp(0px, min(527.5 * var(--s) - var(--band) / 2, 310 * var(--s) - 12px), 976 * var(--s) - 100cqh)); }
+.desk { display: grid; justify-items: center; margin-top: 14px; width: 100%; }
+/* the house's own dark in front of the stage: the stalls keep a band in proportion to the screen, and the
+   whole theatre, from the surtitle to the last row, stands in the window */
+.act--2 { padding-bottom: min(17svh, 28vw); }   /* never deeper than the house's picture (house.js) */
+/* the house is dark until the screen comes on */
+.act--2 [data-screen] { transition: opacity var(--slow) var(--ease); }
+.js .act--2:not(.is-lit) [data-screen] { opacity: 0; }
+/* phones: a terminal of 48 columns, as wide as the stage allows; the question takes the lower half of the glass */
+@media (max-width: 480px), (max-width: 640px) and (min-height: 480px) {
+  .monitor [data-screen] { aspect-ratio: 48 / 51.6; }
+  .perf { --bezel: 6px; padding-top: 14px; width: calc(100% + 2 * var(--gutter) - 12px); margin-inline: calc(6px - var(--gutter)); }
+  .surtitle { padding-inline: 14px; }
+  .postit { margin: -6px 0 0 -9px; }
+  .ask { left: calc(var(--gx, 0px) + var(--gw, 340px) * .025); top: calc(var(--gy, 0px) + var(--gh, 370px) * .475); width: calc(var(--gw, 340px) * .86); padding: 10px 16px 11px; }
+  .act--2 { padding-bottom: min(96px, 23vw); }
 }
-/* the box office's links bring its top under the masthead, the photo right under it (no band of black above it) */
-.morning { scroll-margin-top: calc(16px - var(--mast)); }
-/* the photo ends on a clean edge, like the cover's stage; the ticket is laid across it */
+/* phones held sideways, very low windows: the smallest glass. The question hangs lower, its first line clear of Marie's note */
+@media (max-height: 530px) and (min-width: 481px) { .ask { top: calc(var(--gy, 0px) + 84px); line-height: 1.3; } }
+/* the narrowest phones: the question takes more of the glass's width, so it keeps off the keys */
+@media (max-width: 389px) { .ask { left: calc(var(--gx, 0px) + var(--gw, 320px) * .016); width: calc(var(--gw, 320px) * .94); padding: 8px 12px 9px; line-height: 1.38; } }
+@media (max-width: 359px) { .ask { left: calc(var(--gx, 0px) + var(--gw, 280px) * .016); width: calc(var(--gw, 280px) * .94); padding: 5px 11px 6px; line-height: 1.3; } .ask p + p { margin-top: .12em; } }
 
-.ticket { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; width: min(900px, calc(100% - 2 * var(--gutter))); color: var(--ink);
+/* ---------- 4. Box office: the morning after. The house has closed, the sun is back on the paper: one picture, the same office
+   in daylight, as tall as the window under the masthead; the ticket is laid on its desk, the credits run under it in one row.
+   The picture is 2400 x 976: --s is its scale, never above its own size at one device pixel per pixel. In it the monitor
+   goes from x 255 to 968 and from y 320 (Marie's note) to 780 ---------- */
+.morning { --in: clamp(16px, 3vw, 76px); --head: var(--mast); --tw: min(max(1080px, 50vw), 1400px, 54vw); --stub: clamp(150px, 10.4vw, 196px); --rule: 11px;
+  position: relative; min-height: calc(100svh - var(--head) - var(--frame)); margin: clamp(48px, 9.5svh, 96px) var(--frame) 0; display: grid; grid-template: auto 1fr / minmax(0, 1fr);
+  padding: 0 0 clamp(20px, 3vh, 32px); }
+.still { grid-area: 1 / 1; position: relative; width: 100%; margin: 0; container-type: size; overflow: clip; box-shadow: -1px -1px 0 0 var(--bev-sh), -2px -2px 0 0 var(--bev-hi);
+  height: min(100svh - var(--head) - 2 * var(--frame), max(976px, (100vw - 2 * var(--frame)) * .40667)); }
+.still img { --s: max(100cqw / 2400, 100cqh / 976); position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  /* the whole monitor on the left, the window on the right; when the ticket comes near, the picture slides to the left so
+     that the monitor stays clear of it. Low windows: the note stays under the upper edge */
+  object-position: calc(-1 * min(max(212 * var(--s), 984 * var(--s) - (100cqw - var(--in) - var(--tw))), 2400 * var(--s) - 100cqw)) calc(-1 * min(976 * var(--s) - 100cqh, 290 * var(--s))); }
+/* the box office's links bring the photo under the masthead, a frame's margin below it */
+.morning { scroll-margin-top: calc(var(--frame) + 16px); }
+
+.ticket { grid-area: 1 / 1; align-self: end; justify-self: end; margin: 0 var(--in) var(--in) 0;
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; width: var(--tw); color: var(--ink);
   filter: drop-shadow(3px 3px 0 #000); }
-.ticket-body, .ticket-stub { box-shadow: inset 0 0 0 11px var(--sheet), inset 0 0 0 12.5px var(--ink), inset 0 0 0 15px var(--sheet), inset 0 0 0 15.75px var(--ink); }
+/* a hairline around the ticket, open along the perforation; then the printed double rule */
+.ticket-body { --edge: inset 1px 1px 0 var(--ink), inset 0 -1px 0 var(--ink); }
+.ticket-stub { --edge: inset -1px 1px 0 var(--ink), inset 0 -1px 0 var(--ink); }
+.ticket-body, .ticket-stub { box-shadow: var(--edge), inset 0 0 0 var(--rule) var(--sheet), inset 0 0 0 calc(var(--rule) + 2px) var(--ink), inset 0 0 0 calc(var(--rule) + 4px) var(--sheet), inset 0 0 0 calc(var(--rule) + 5px) var(--ink); }
 .ticket-body { -webkit-mask: radial-gradient(circle at 100% 4px, #0000 1.8px, #000 2.3px) 0 0 / 100% 8px repeat-y; mask: radial-gradient(circle at 100% 4px, #0000 1.8px, #000 2.3px) 0 0 / 100% 8px repeat-y; }
 .ticket-stub { -webkit-mask: radial-gradient(circle at 0 4px, #0000 1.8px, #000 2.3px) 0 0 / 100% 8px repeat-y; mask: radial-gradient(circle at 0 4px, #0000 1.8px, #000 2.3px) 0 0 / 100% 8px repeat-y; }
 .ticket-body, .ticket-stub { background: var(--sheet); }
 .ticket-body { padding: clamp(30px, 4.6svh, 48px) clamp(26px, 4vw, 52px) clamp(20px, 3svh, 30px); display: grid; gap: clamp(10px, 1.7svh, 16px); text-align: center; justify-items: center; }
-.ticket-body h2 { font: 400 clamp(30px, min(3.6vw, 6svh), 46px)/1.06 var(--f-display); text-wrap: balance; }
-.price { font-size: 18px; line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
-.field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; width: min(640px, 100%); margin-top: 4px; text-align: left; }
-.field label { font-size: 16px; color: var(--ink-2); white-space: nowrap; }
+/* the title on one line, as large as the ticket lets it */
+.ticket-body h2 { --em: 10.1; font: 400 min((var(--tw) - var(--stub) - 2 * clamp(26px, 4vw, 52px)) / var(--em), max(70px, 3.4vw))/1.04 var(--f-display); text-wrap: balance; }
+html[lang="fr"] .ticket-body h2 { --em: 15.7; }
+@media (max-width: 1600px) { html[lang="fr"] .ticket-body h2 { --em: 9.6; max-width: 8.6em; font-size: min((var(--tw) - var(--stub) - 2 * clamp(26px, 4vw, 52px)) / var(--em), 3.5vw, 7svh); } }   /* two lines */
+.price { font-size: clamp(18px, .94vw, 24px); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 12px; width: min(640px, 100%); margin-top: 2px; text-align: left; }
+.field label { font-size: 16px; color: var(--ink-2); grid-column: 1 / -1; }
 .field input { min-height: 50px; width: 100%; padding: 0 14px; border: 0; border-radius: 0; background: var(--bev-hi); color: var(--ink); font: 400 17px/1 var(--f-type); box-shadow: var(--sunken); }
+.field input { scroll-margin: 52px 0 64px; }   /* brought in with its label and its answer */
 .field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.reply { min-height: 1.45em; margin-top: -4px; font-size: 16px; line-height: 1.45; color: var(--ink); }
-.ticket-stub { position: relative; width: clamp(150px, 17vw, 196px); display: grid; align-content: center; justify-items: center; gap: 10px; padding: 28px 22px; text-align: center;
-  transform-origin: 0 0; transition: transform 1.1s var(--ease), translate 1.1s var(--ease); }
+/* an address to correct: the field takes the printed rule of the ticket, the message stands under it, on its left edge */
+.field input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.reply { scroll-margin: calc(var(--mast) + 20px) 0 36px; width: min(640px, 100%); min-height: 1.45em; margin-top: -4px; font-size: 16px; line-height: 1.45; color: var(--ink); text-align: left; }
+.ticket:has([aria-invalid="true"]) .reply { font-weight: 700; }
+.field .btn[aria-disabled="true"], .field .btn[aria-disabled="true"]:active { background: var(--sheet); color: var(--graphite); box-shadow: 0 0 0 1px var(--bev-sh); padding: 0 26px; cursor: default; }
+.field .btn[aria-disabled="true"]::before { display: none; }
+.ticket-stub { position: relative; width: var(--stub); display: grid; align-content: center; justify-items: center; gap: 10px; padding: 28px 22px; text-align: center;
+  transform-origin: 0 0; transition: transform var(--slow) var(--ease), translate var(--slow) var(--ease); }
 .ticket-stub svg { width: 48px; height: 48px; color: var(--ink); }
 .ticket-stub p { font-size: 17px; line-height: 1.3; }
 .ticket-stub .no { font-family: var(--f-type); }
+/* the date, typed on the stub before it comes away */
+.stub-date { width: 100%; min-height: 1.3em; border-bottom: 1px solid var(--ink-2); font-family: var(--f-type); white-space: nowrap; }
 .ticket.is-torn .ticket-stub { transform: rotate(-4deg); translate: 16px 10px; }
 
-.credits { width: 100%; display: grid; justify-items: center; gap: clamp(8px, 1.6svh, 16px); padding: clamp(18px, 3.4svh, 36px) var(--gutter) 0; text-align: center; }
-.credits h2 { font: 400 clamp(22px, 2.2vw, 28px)/1.15 var(--f-display); }
-.credits dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 2px; width: min(720px, 100%); }
-.credits dl > div { display: contents; }
-.credits dt { text-align: right; color: var(--house-2); }
-.credits dd { text-align: left; text-wrap: pretty; }
-.credits dt, .credits dd { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.4; }
-.credits-end { font-size: 15px; line-height: 1.5; color: var(--house-2); text-wrap: balance; }
-.credits-end .link { margin-left: .9em; color: var(--house-text); }
-
-/* tablets: the label over the field, so the field takes the ticket's width */
-@media (max-width: 900px) {
-  .field { grid-template-columns: minmax(0, 1fr) auto; }
-  .field label { grid-column: 1 / -1; }
+/* the credits: one row under the picture, from edge to edge of it */
+.credits { grid-area: 2 / 1; align-self: center; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: first baseline; column-gap: clamp(28px, 4vw, 96px); padding-top: 24px; }
+.credits h2 { font: 400 clamp(22px, 1.5vw, 34px)/1.15 var(--f-display); }
+.credits dl { display: flex; justify-content: space-between; column-gap: clamp(20px, 2.4vw, 64px); }
+.credits dt { color: var(--ink-2); }
+.credits dd { text-wrap: balance; }
+.credits dt, .credits dd { font-size: clamp(16px, .94vw, 22px); line-height: 1.45; }
+.credits-end { max-width: 19em; font-size: clamp(15px, .84vw, 18px); line-height: 1.5; color: var(--ink-2); text-align: right; text-wrap: balance; }
+.credits-end .link { margin-left: .9em; color: var(--ink); outline-offset: 0; }
+/* narrower: the heading and the last line in one row, the four roles under them */
+@media (max-width: 1560px) {
+  .credits { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .credits dl { grid-row: 2; grid-column: 1 / -1; }
+  .credits-end { max-width: none; }
 }
-/* phones: the stub becomes a narrow strip on the right, so the ticket keeps its height */
-@media (max-width: 640px) {
-  /* the picture is as tall as its box here (no room to move it): a shallower lap keeps the whole screen above the ticket */
-  /* the photo keeps a readable height (the screen and Marie's note) even when the ticket and the credits fill the
-     screen: the box office then runs a little past one screen, the ticket still whole under its link */
-  .morning { --lap: clamp(26px, 4.5svh, 40px); --still-min: clamp(150px, 46vw, 200px); }
-  .ticket-body { padding: 26px 22px 18px; }
-  .ticket-body h2 { font-size: clamp(26px, 7.4vw, 32px); }
-  .price { font-size: 16px; }
-  .field { grid-template-columns: minmax(0, 1fr); gap: 6px 10px; }
-  .field label { white-space: normal; }
-  .field input, .field .btn { min-height: 48px; }
-  .field .btn { width: 100%; }
-  /* the printed double rule comes closer to the edge, so the narrow stub keeps its symbol clear of it */
-  .ticket-body, .ticket-stub { box-shadow: inset 0 0 0 7px var(--sheet), inset 0 0 0 8.5px var(--ink), inset 0 0 0 10.5px var(--sheet), inset 0 0 0 11.25px var(--ink); }
-  .ticket-stub { width: 54px; padding: 22px 4px; gap: 12px; align-content: center; }
+
+/* upright windows, tablets, phones: the monitor in the middle of the picture, whole, and the ticket across its foot */
+@media (max-width: 999px), (max-aspect-ratio: 4999 / 4000) {
+  .morning { --tw: min(860px, 100vw - 2 * var(--frame) - 2 * clamp(10px, 4vw, 56px)); --h: min(60svh, 976px); --stub: clamp(150px, 17vw, 196px); grid-template-rows: auto auto 1fr; }
+  .still { height: var(--h); }
+  .still img { object-position: calc(-1 * clamp(0px, 611 * var(--s) - 50cqw, 2400 * var(--s) - 100cqw)) calc(-1 * min(976 * var(--s) - 100cqh, 290 * var(--s))); }
+  .ticket { grid-area: 2 / 1; justify-self: center; margin: calc(var(--h) * -.19) 0 0; }
+  .credits { grid-row: 3; justify-items: center; grid-template-columns: minmax(0, 1fr); row-gap: clamp(8px, 1.6svh, 16px); padding-top: clamp(24px, 4svh, 48px); text-align: center; }
+  .credits h2 { font-size: clamp(22px, 2.8vw, 30px); }
+  .credits dl { grid-area: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 2px; width: min(720px, 100%); }
+  .credits dl > div { display: contents; }
+  .credits dt { text-align: right; }
+  .credits dd { text-align: left; text-wrap: pretty; }
+  .credits dt, .credits dd { font-size: clamp(16px, 2vw, 18px); line-height: 1.4; }
+  .credits-end { font-size: 15px; text-align: center; }
+}
+
+/* a narrow ticket (phones, and the small desktop windows where it stands beside the monitor): its stub is a strip on the
+   right, its button takes the line under the field */
+@media (max-width: 640px), (min-width: 1000px) and (max-width: 1320px) and (min-aspect-ratio: 5 / 4) {
+  .morning { --stub: 54px; --rule: 7px; }   /* the printed double rule comes closer to the edge, so the narrow stub keeps its symbol clear of it */
+  .ticket-stub { padding: 20px 4px; gap: 6px; align-content: center; }
   .ticket-stub svg { width: 26px; height: 26px; }
   .ticket-stub p { writing-mode: vertical-rl; rotate: 180deg; font-size: 15px; white-space: nowrap; }
-  .ticket.is-torn .ticket-stub { transform: rotate(-4deg); translate: 3px 9px; }
+  .stub-date { width: auto; min-width: 1.3em; min-height: 6.4em; margin-top: 5px; border-bottom: 0; border-left: 1px solid var(--ink-2); }
+  .field { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .field label { margin-bottom: -3px; }
+  .field .btn { width: 100%; }
+}
+/* tablets and medium windows: the button takes the line under the field too, until an address of 30 characters fits beside it */
+@media (min-width: 641px) and (max-width: 870px), (min-width: 1321px) and (max-width: 1510px) {
+  .field { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .field label { margin-bottom: -3px; }
+  .field .btn { width: 100%; }
+}
+@media (max-width: 640px) {
+  .morning { --h: clamp(240px, 100svh - 343px, 56svh); }
+  .ticket-body { padding: 26px 22px 22px; align-content: start; }   /* the answer moves nothing above it */
+  .ticket-body h2, html[lang="fr"] .ticket-body h2 { font-size: clamp(26px, 7.4vw, 32px); }
+  html[lang="en"] .ticket-body h2 { max-width: 6.5em; }
+  .reply { min-height: 0; margin-top: calc(-1 * clamp(10px, 1.7svh, 16px)); }   /* no blank kept for the answer: the ticket grows by its line when it is sent */
+  .reply:not(:empty), .reply[style] { margin-top: -2px; }
+  .price { font-size: 16px; }
+  .field input, .field .btn { min-height: 48px; }
+  .field input { scroll-margin-bottom: 150px; }
+  .field .btn, .field .btn[aria-disabled="true"], .field .btn[aria-disabled="true"]:active { white-space: normal; padding-inline: 4px; }
+  .field .btn:active { padding-inline: 5px 3px; }
+  .ticket.is-torn .ticket-stub { transform: rotate(-2.5deg); translate: 0 9px; }
   .credits dl { grid-template-columns: max-content minmax(0, 1fr); column-gap: 14px; width: auto; max-width: 100%; }
-  .credits dt, .credits dd { font-size: 16px; line-height: 1.35; }
+  .credits dt, .credits dd { line-height: 1.35; }
   .credits-end .link { margin-left: .6em; }
 }
 /* phones and tablets: « Back to top » takes a 44 px tall touch area, without moving the line it sits in */
@@ -399,94 +535,108 @@ main { display: block; padding-top: var(--mast); }
   .credits-end .link::after { content: ""; position: absolute; inset: -13px -8px; }
 }
 @media (max-width: 359px) {
+  .slip { padding-inline: 14px; }
+  .slip .typed { font-size: 17px; }
+  /* the glass as wide as the stage: 6 px a column */
+  .perf { --bezel: 4px; width: calc(100% + 2 * var(--gutter) - 4px); margin-inline: calc(2px - var(--gutter)); }
+  .monitor [data-screen] { outline-width: 4px; }
+  .monitor::after { inset: 0; }
   .mast-logo svg { height: 15px; }
   .mast-prog { font-size: 15px; padding: 0; }
   .prog li a { grid-template-columns: 4.3rem minmax(0, 1fr); gap: 12px; }
   .prog li span:first-child { font-size: 22px; }
   .prog li span:last-child { font-size: 16px; }
-  .field { grid-template-columns: 1fr; }
-  .field .btn { padding-inline: 14px; }
-  .ticket-body { padding-inline: 14px; }
-  .ticket-stub { width: 50px; }
+  .prog-in { grid-template-columns: minmax(0, 1fr); }
+  .prog .btn { white-space: normal; text-align: center; }
+  .ticket-body { padding-inline: 14px; grid-template-columns: minmax(0, 1fr); }
+  .ticket-stub svg { width: 18px; height: 18px; }
+  .morning { --stub: 50px; --rule: 5px; }
   .reply { font-size: 15px; }
-  .postit { width: 74px; }
-  /* the script's lines stay whole on the narrowest sheet */
-  .act--1 { padding-inline: calc(var(--frame) + 16px); }
-  .act--1 .page { padding-left: 42px; padding-right: 6px; }
-  .page .dia { padding-left: .8ch; }
+  .ticket.is-torn .ticket-stub { transform: rotate(-1.2deg); }
+  .postit { width: 80px; margin-left: 5px; }
 }
-/* wide, low desktop windows (1280 x 656, 1366 x 768, 1536 x 730): the photo is sized by the width there, so the
-   footer gives it height instead: the credits in two rows of two, the ticket's margins tighter. The screen and the
-   note then stay whole above the ticket (checked at 27 window sizes, 1920 x 937 included). */
-@media (min-width: 641px) and (max-height: 820px), (min-width: 1700px) and (max-height: 980px) {
-  /* the title keeps its air under the printed rule (about 24 px of ink gap, the sides have 29); the height comes from
-     the gaps below, not from the photo */
-  .ticket-body { padding-top: clamp(34px, 5svh, 40px); padding-bottom: 10px; gap: 6px; }
-  .credits { gap: 6px; padding-top: 8px; }
-  .credits dl { grid-template-columns: max-content max-content 40px max-content max-content; column-gap: 14px; row-gap: 2px; width: auto; }
-  .credits dl > div:nth-child(odd) dt { grid-column: 1; }
-  .credits dl > div:nth-child(odd) dd { grid-column: 2; }
-  .credits dl > div:nth-child(even) dt { grid-column: 4; }
-  .credits dl > div:nth-child(even) dd { grid-column: 5; }
-  .morning { padding-bottom: 8px; }
+@media (min-width: 346px) and (max-width: 385px) { .postit { width: 86px; margin-left: -2px; } .ask { line-height: 1.32; } }
+/* the page number leaves the line of the scene's heading before they touch */
+@media (max-width: 389px) { .page .pg { display: none; } }
+/* low windows: the ticket's margins tighter */
+@media (min-width: 641px) and (max-height: 860px) {
+  .ticket-body { padding-top: clamp(30px, 5svh, 40px); padding-bottom: 22px; gap: 8px; }
+  .reply { margin-top: 0; }
+  .credits { padding-top: 18px; }
 }
-/* very low desktop windows (1366 x 566): the photo would be a sliver; it steps aside, the ticket sits under the masthead */
-@media (min-width: 641px) and (max-height: 600px) {
-  .still { display: none; }
-  .morning { grid-template-rows: 1fr auto auto; }
-  .ticket { align-self: end; }
+/* phones held sideways: no room for the picture, the ticket stands under the masthead */
+@media (max-height: 500px) and (min-width: 481px) and (max-width: 999px) { .still { display: none; } .ticket { margin-top: 0; } }
+
+/* ---------- The two languages: room for the switch in narrow windows, room for the French labels ---------- */
+/* small desktop windows: the other language alone, closer to the button, so the wordmark keeps the middle */
+@media (min-width: 901px) and (max-width: 1023px) { .mast-end { gap: 14px; } .lang__on { display: none; } }
+@media (min-width: 901px) and (max-width: 1180px) {
+  html[lang="fr"] .mast-end { gap: 14px; }
+  html[lang="fr"] .mast-nav { gap: 20px; }
+  html[lang="fr"] .mast .btn { padding: 0 14px; }
+  html[lang="fr"] .mast .btn:active { padding: 1px 13px 0 15px; }
 }
-/* (2026-11-05: short phones no longer hide the photo. That rule, up to 700 px of height, caught every iPhone 13 to 16
-   in Safari (664 px): the photo vanished and left a band of black above the ticket. The phone rule above gives the
-   photo its own height instead.) */
-/* phones held sideways (750 x 342 to 932 x 430): the low-window rule above sets the credits in two rows of two pairs,
-   wider than the screen; back to one column of pairs, the ticket inside the frame again */
-@media (min-width: 641px) and (max-width: 940px) and (max-height: 500px) {
-  .credits dl { grid-template-columns: max-content minmax(0, 1fr); width: auto; max-width: 100%; }
-  .credits dl > div:nth-child(n) dt { grid-column: 1; }
-  .credits dl > div:nth-child(n) dd { grid-column: 2; }
+@media (min-width: 901px) and (max-width: 1023px) {
+  html[lang="fr"] .mast { gap: 12px; }
+  html[lang="fr"] .mast .btn { padding: 0 10px; }
+  html[lang="fr"] .mast .btn:active { padding: 1px 9px 0 11px; }
 }
+@media (max-width: 480px) { .lang__on { display: none; } .lang__to { min-width: 44px; } }
+/* small phones: the French button is as wide as the ticket, so the ticket takes a little of its margins */
+@media (max-width: 384px) {
+  html[lang="fr"] .ticket-body { padding-inline: 18px; }
+  html[lang="fr"] .field .btn { font-size: 15px; }
+}
+@media (max-width: 359px) {
+  html[lang="fr"] .ticket-body { padding-inline: 14px; }
+  html[lang="fr"] .morning { --stub: 44px; --tw: calc(100vw - 2 * var(--frame) - 12px); }
+  html[lang="fr"] .field .btn { letter-spacing: -.03em; }
+  html[lang="fr"] .ask { line-height: 1.24; }
+  html[lang="fr"] .lesson-key { width: 72px; }   /* clear of the screen's answer */
+}
+/* Marie's French note is a little wider: her letters keep their size */
+html[lang="fr"] .scrawl { inset: 13% 6% 15% 7%; }
 
 /* ---------- Scroll-linked motion, on the compositor (no class toggles, no transitions to chase) ---------- */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* the cover: the camera moves in towards the lit screen while the title lifts away */
+    /* the cover: the camera moves in towards the lit screen */
     .ph { transform-origin: 30.6% 38.2%; animation: cover-push linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-    @keyframes cover-push { to { scale: 1.1; } }
-    .cover-copy { animation: cover-lift linear both; animation-timeline: scroll(root); animation-range: 0 62svh; }
-    @keyframes cover-lift { to { translate: 0 -56px; } }
+    /* (this scale and the logo's start a hair off 1: the GPU prepares a scaled picture's program at the load, not at the
+       first turn of the wheel, where it held a frame of 50 ms) */
+    @keyframes cover-push { from { scale: 1.002; } to { scale: 1.1; } }
+    /* the clerk leaves the picture as the page moves on; the screen stays lit */
+    .vacant { animation: clerk-leaves linear both; animation-timeline: scroll(root); animation-range: 16px 40svh; }
+    @keyframes clerk-leaves { to { opacity: 1; } }
+    /* the morning after: the camera that moved in on the cover moves back, and stops when the picture is whole in the window */
+    .still img { transform-origin: 32% 55%; animation: still-back linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes still-back { from { scale: 1.08; } to { scale: 1; } }
     /* the masthead tightens into a running head over the first 140 px */
     .mast { animation: mast-tight linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
     @keyframes mast-tight { to { translate: 0 -14px; } }
-    /* the box office starts right under the tightened running head, with no band of black above its photo */
-    .morning { padding-top: calc(var(--mast) - 14px); }
-    /* the small wordmark comes in as the programme's title passes under the masthead */
-    .mast-logo { animation: logo-tight linear both, logo-in linear both; animation-timeline: scroll(root), scroll(root); animation-range: 0 140px, calc(var(--bill-end) * .5) var(--bill-end); }
-    @keyframes logo-in { from { opacity: 0; } to { opacity: 1; } }
-    :root { --bill-end: clamp(108px, 16svh, 168px); }
-    @keyframes logo-tight { to { translate: 0 7px; scale: .8; } }
-    .mast-nav { animation: nav-tight linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+    .morning { --head: calc(var(--mast) - 14px); scroll-margin-top: calc(var(--frame) + 2px); }
+    .mast-logo { animation: logo-tight linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+    @keyframes logo-tight { from { scale: .998; } to { translate: 0 7px; scale: .8; } }
+    .mast-nav, .lang { animation: nav-tight linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
     @keyframes nav-tight { to { translate: 0 7px; } }
-    .mast::before { animation: rule-thin linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
-    @keyframes rule-thin { to { opacity: 0; } }
     @media (max-width: 900px) {
-      .mast, .mast-nav, .mast::before, .cover-copy { animation: none; }
-      .morning { padding-top: var(--mast); }
-      .mast-logo { animation: logo-in linear both; animation-timeline: scroll(root); animation-range: calc(var(--bill-end) * .4) var(--bill-end); }
+      .mast, .mast-nav, .mast-logo, .lang { animation: none; }
+      .morning { --head: var(--mast); scroll-margin-top: calc(var(--frame) + 16px); }
     }
   }
 }
 
 /* ---------- Backgrounds. The paper lies in the shade of the office; light.js draws the morning sun through the blinds
-   over it (paper, sheets, box office), page-anchored canvases that scroll with the page. house.js draws Act II's empty
+   over it (paper, sheets, ticket), page-anchored canvases that scroll with the page. house.js draws Act II's empty
    house, lit by the screen alone. Without WebGL2, light.js sets .light-off and the paper keeps its own colour. ---------- */
 html:not(.light-off) body, html:not(.light-off) .mast { background: #DAD6CE; }
 .pers, .house { position: absolute; pointer-events: none; display: block; }
 .pers-paper { left: 0; top: 0; width: 100%; z-index: -1; }
-.pers-box, .house { inset: 0; width: 100%; height: 100%; z-index: -1; }
-.act--2, .morning, .page { isolation: isolate; }
-/* the sun on the sheets: multiplied over the sheet, its ink included */
-.pers-mul { inset: 0; width: 100%; height: 100%; z-index: 6; mix-blend-mode: multiply; }
+.house { inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; }   /* dark until the screen comes on (house.js) */
+.act--2, .page { isolation: isolate; }
+/* the sun on the sheets: a veil in the sheet's own colour, already multiplied (light.js), in normal blending. A blend mode
+   made the sheet wait for its own layer: it could show blank for a moment under a fast scroll */
+.pers-mul { inset: 0; width: 100%; height: 100%; z-index: 6; }
 .ticket-body { position: relative; }
 
 /* Windows high contrast: box shadows are dropped, so the controls get real borders */
@@ -495,8 +645,12 @@ html:not(.light-off) body, html:not(.light-off) .mast { background: #DAD6CE; }
   .field input { border: 1px solid CanvasText; }
   .btn::before, .cue-key::before { display: none; }
   .prog-in, .prog-list, .ticket-body, .ticket-stub, .page { border: 1px solid CanvasText; }
-  .postit { forced-color-adjust: none; }
+  .postit, .ask, .tag, .monitor [data-screen] { forced-color-adjust: none; }
+  .prog-x svg { stroke: ButtonText; }
+  .ticket-stub svg { color: CanvasText; }
+  .prog li a[aria-current] { outline: 2px solid; outline-offset: -4px; }
+  .caret { display: none; }
   .pers, .house { display: none; }
   body, .mast { background: Canvas; }
-  .slip, .stage, .act--2, .morning, .monitor { outline: 1px solid CanvasText; }
+  .slip, .stage, .act--2, .still, .monitor { outline: 1px solid CanvasText; }
 }

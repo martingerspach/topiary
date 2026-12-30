@@ -108,7 +108,8 @@
   const canvas = document.createElement('canvas');
   canvas.className = 'reel__gl';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false });
+  // Animations réduites : l'affiche n'est peinte qu'une fois, et Safari peut vider un canevas qu'on ne repeint pas.
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: reduce.matches });
   // La vidéo seule, avec son image d'attente (et le film simple si le paquet était déjà chargé).
   const fallback = () => {
     if (reel.dataset.poster) video.poster = reel.dataset.poster;
@@ -1052,7 +1053,8 @@
     const poll = (now) => { if (!video.paused && video.currentTime !== last) { last = video.currentTime; frame(last, true, now); reel.classList.add('is-gl'); } requestAnimationFrame(poll); };
     requestAnimationFrame(poll);
   }
-  video.addEventListener('loadeddata', () => frame(video.currentTime, true));
+  // L'affiche est déjà la première image du film : Safari peut livrer ici une image encore noire, qui la remplacerait.
+  video.addEventListener('loadeddata', () => { if (!poster) frame(video.currentTime, true); });
   video.addEventListener('seeked', () => { if (video.paused) frame(video.currentTime, true); }); // en marche (retour de boucle), l'image arrive par le rappel du lecteur
 
   // Taille du canevas en pixels de l'écran (deux au plus par pixel CSS : au-delà, le grain ne se voit plus et le coût double).

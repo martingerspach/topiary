@@ -4,33 +4,130 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Banc</title>
-<meta name="description" content="Banc lit le web à votre place et vous répond en quelques lignes. Chaque phrase cite sa source.">
+<title>Banc, recherche par IA qui cite ses sources</title>
+<script>/* le premier contexte WebGL du navigateur s'ouvre dans un worker : la page reste libre */window.__gl=new Promise(function(ok){if(!window.OffscreenCanvas)return ok();setTimeout(ok,600);try{var u=URL.createObjectURL(new Blob(["var g=new OffscreenCanvas(8,8).getContext('webgl2',{antialias:false,powerPreference:'high-performance'});if(g)g.getParameter(g.VERSION);postMessage(1)"])),w=new Worker(u),end=function(){w.terminate();URL.revokeObjectURL(u);ok()};w.onmessage=end;w.onerror=end}catch(e){ok()}});</script>
+<meta name="description" content="Banc est un outil de recherche par IA. Il compare les sources du web avant de répondre en quelques lignes et vous montre celles qu’il a écartées.">
+<meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#f8f8f6">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="alternate" hreflang="fr" href="index.html">
+<script src="../../lang.js?v=20261230a"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200..700&display=swap">
-<link rel="stylesheet" href="banc.css">
+<link rel="preload" href="fonts/manrope-250.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="banc.css?v=13">
 <script>/* le film du recoupement se prépare avant le premier rendu (rien ne s'affiche puis disparaît) ; sans script de page, tout se montre */document.documentElement.classList.add('js');setTimeout(function(){if(!window.__bancSplit)document.documentElement.classList.remove('js')},4000);</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500&amp;display=swap"><link rel="stylesheet" href="../retour.css"><script src="../retour.js" defer></script></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500&amp;display=swap" media="print" onload="this.media='all'"><style>html a.tp-retour {
+--tp-ink: #1F201E;
+--tp-paper: #F4F2EF;
+--tp-accent: #FF7360;
+--tp-ease: cubic-bezier(.22, .7, .18, 1);
+position: fixed;
+z-index: 2147483000;
+left: max(16px, env(safe-area-inset-left, 0px));
+bottom: max(16px, env(safe-area-inset-bottom, 0px));
+display: inline-flex;
+align-items: center;
+box-sizing: border-box;
+height: 44px;
+margin: 0;
+padding: 0 16px 0 12px;
+border: 0;
+border-radius: 10px;
+background: var(--tp-ink);
+color: var(--tp-paper);
+font: 500 16px/1 "Onest", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: -0.005em;
+text-transform: none;
+text-decoration: none;
+white-space: nowrap;
+cursor: pointer;
+-webkit-font-smoothing: antialiased;
+-webkit-tap-highlight-color: transparent;
+box-shadow: inset 0 0 0 1px rgb(244 242 239 / .14), 0 1px 2px rgb(0 0 0 / .16), 0 10px 28px -10px rgb(0 0 0 / .4);
+transition: background-color .6s var(--tp-ease), padding .5s var(--tp-ease);
+}
+html a.tp-retour:hover { background: color-mix(in oklab, var(--tp-ink) 84%, var(--tp-paper)); color: var(--tp-paper); text-decoration: none; }
+html a.tp-retour:focus { outline: none; }
+html a.tp-retour:focus-visible {
+outline: none;
+box-shadow: inset 0 0 0 2px var(--tp-accent), 0 1px 2px rgb(0 0 0 / .16), 0 10px 28px -10px rgb(0 0 0 / .4);
+}
+html a.tp-retour svg {
+display: block;
+flex: none;
+width: 20px;
+height: 20px;
+fill: none;
+stroke: currentColor;
+stroke-width: 1.6;
+stroke-linecap: round;
+stroke-linejoin: round;
+transition: transform .6s var(--tp-ease);
+}
+html a.tp-retour:hover svg { transform: translateX(-3px); }
+html a.tp-retour .tp-retour__label {
+display: block;
+overflow: hidden;
+max-width: 14em;
+margin-left: 8px;
+transition: max-width .5s var(--tp-ease), margin-left .5s var(--tp-ease), opacity .35s var(--tp-ease);
+}
+html a.tp-retour.is-compact:not(:hover):not(:focus-visible) { padding: 0 12px; }
+html a.tp-retour.is-compact:not(:hover):not(:focus-visible) .tp-retour__label { max-width: 0; margin-left: 0; opacity: 0; }
+.tp-fin {
+position: relative;
+z-index: 8;
+display: block;
+box-sizing: border-box;
+width: 100%;
+height: calc(76px + env(safe-area-inset-bottom, 0px));
+margin: 0;
+background: #1F201E;
+}
+@media (max-width: 600px) {
+html a.tp-retour[data-projet="banc"] {
+left: auto;
+right: max(16px, env(safe-area-inset-right, 0px));
+bottom: auto;
+top: max(14px, env(safe-area-inset-top, 0px));
+transition: background-color .6s var(--tp-ease), padding .5s var(--tp-ease), transform .5s var(--tp-ease);
+}
+html a.tp-retour[data-projet="banc"].is-away:not(:focus-visible) { transform: translateY(-80px); }
+html a.tp-retour[data-projet="banc"].is-fin { left: 16px; right: auto; top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.tp-fin[data-projet="banc"] { height: calc(136px + env(safe-area-inset-bottom, 0px)); background: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+html a.tp-retour, html a.tp-retour svg, html a.tp-retour .tp-retour__label { transition: none; }
+}
+@media (forced-colors: active) {
+html a.tp-retour { border: 1px solid LinkText; }
+}
+@media print {
+html a.tp-retour, .tp-fin { display: none; }
+}</style><script src="../retour.js?v=20261230a" defer></script></head>
 <body><a class="tp-retour" href="../../index.html?projet=banc#projets" data-projet="banc"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16.5 10H4M8.5 5.5 4 10l4.5 4.5"/></svg><span class="tp-retour__label">Retourner sur Topiary</span></a>
 
 <a class="skip" href="#q">Aller à la question</a>
 
 <header class="top" id="top">
-  <div class="bar" data-verre="bord:18 force:1 flou:3">
+  <div class="bar">
     <a class="logo" href="#demo" aria-label="Banc, revenir à la question">
       <svg class="logo-mark" viewBox="0 0 44 24" aria-hidden="true"><g class="s"><rect x="0" y="5" width="4" height="4"/><rect x="0" y="10" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="0" y="15" width="4" height="4"/></g><g class="l"><rect x="20" y="0" width="4" height="4"/><rect x="25" y="0" width="4" height="4"/><rect x="25" y="20" width="4" height="4"/></g><g class="d"><rect x="15" y="5" width="4" height="4"/><rect x="20" y="5" width="4" height="4"/><rect x="25" y="5" width="4" height="4"/><rect x="30" y="5" width="4" height="4"/><rect x="35" y="5" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="15" y="10" width="4" height="4"/><rect x="20" y="10" width="4" height="4"/><rect x="25" y="10" width="4" height="4"/><rect x="30" y="10" width="4" height="4"/><rect x="40" y="10" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/><rect x="20" y="15" width="4" height="4"/><rect x="25" y="15" width="4" height="4"/><rect x="30" y="15" width="4" height="4"/><rect x="35" y="15" width="4" height="4"/></g></svg>
       <span class="logo-word">banc</span>
     </a>
+    <button class="pause-bar" type="button" id="pause" aria-label="Mettre en pause l’animation">Pause</button>
     <nav class="nav" aria-label="Sections de la page">
-      <span class="nav-plate" aria-hidden="true"></span>
-      <a href="#demo" data-sec="demo"><span class="ref" aria-hidden="true">1</span><span class="lbl">Démo</span></a>
+      <a href="#demo" data-sec="demo" aria-current="true"><span class="ref" aria-hidden="true">1</span><span class="lbl">Démo</span></a>
       <a href="#sources" data-sec="sources"><span class="ref" aria-hidden="true">2</span><span class="lbl">Sources</span></a>
       <a href="#tarif" data-sec="tarif"><span class="ref" aria-hidden="true">3</span><span class="lbl">Tarif</span></a>
     </nav>
+    <button class="pause-tab" type="button" aria-label="Mettre en pause l’animation"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="ic-hold" d="M7 4.5v11M13 4.5v11"/><path class="ic-go" d="M6.5 4.5v11l9-5.5z"/></svg></button>
+    <div class="lang" role="group" aria-label="Langue">
+      <a class="lang__to" href="en.html" data-lang="en" hreflang="en" lang="en" aria-label="View this page in English">EN</a>
+      <span class="lang__on" aria-current="true" lang="fr">FR</span>
+    </div>
     <a class="btn btn--ink top-cta" href="#tarif">Essayer Banc</a>
   </div>
 </header>
@@ -38,14 +135,19 @@
 <main id="main">
 <section class="hero" id="demo" aria-labelledby="titre">
   <canvas class="school" aria-hidden="true"></canvas>
-  <a class="logo logo--page" href="#demo" aria-label="Banc">
+  <div class="pause-rail"><button class="pause pause-tab" type="button" aria-label="Mettre en pause l’animation"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="ic-hold" d="M7 4.5v11M13 4.5v11"/><path class="ic-go" d="M6.5 4.5v11l9-5.5z"/></svg></button></div>
+  <a class="logo logo--page" href="#demo" aria-label="Banc, revenir à la question">
     <svg class="logo-mark" viewBox="0 0 44 24" aria-hidden="true"><g class="s"><rect x="0" y="5" width="4" height="4"/><rect x="0" y="10" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="0" y="15" width="4" height="4"/></g><g class="l"><rect x="20" y="0" width="4" height="4"/><rect x="25" y="0" width="4" height="4"/><rect x="25" y="20" width="4" height="4"/></g><g class="d"><rect x="15" y="5" width="4" height="4"/><rect x="20" y="5" width="4" height="4"/><rect x="25" y="5" width="4" height="4"/><rect x="30" y="5" width="4" height="4"/><rect x="35" y="5" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="15" y="10" width="4" height="4"/><rect x="20" y="10" width="4" height="4"/><rect x="25" y="10" width="4" height="4"/><rect x="30" y="10" width="4" height="4"/><rect x="40" y="10" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/><rect x="20" y="15" width="4" height="4"/><rect x="25" y="15" width="4" height="4"/><rect x="30" y="15" width="4" height="4"/><rect x="35" y="15" width="4" height="4"/></g></svg>
     <span class="logo-word">banc</span>
   </a>
+  <div class="lang lang--page" role="group" aria-label="Langue">
+    <a class="lang__to" href="en.html" data-lang="en" hreflang="en" lang="en" aria-label="View this page in English">EN</a>
+    <span class="lang__on" aria-current="true" lang="fr">FR</span>
+  </div>
 
   <div class="ask">
     <h1 id="titre"><span class="nw">Que voulez-vous</span> savoir&nbsp;?</h1>
-    <p class="lede">Banc envoie une équipe d’agents lire le web à votre place. Vous recevez une réponse de quelques lignes, et chaque phrase cite sa source.</p>
+    <p class="lede">Les agents&nbsp;IA de Banc cherchent sur le web et comparent les sources avant de répondre en quelques lignes. Chaque phrase porte le numéro de sa source.</p>
 
     <div class="console" data-verre="bord:16 force:1">
       <form class="field field--ask" id="ask-form" autocomplete="off" novalidate>
@@ -56,127 +158,88 @@
           <span class="send-spin" aria-hidden="true"></span>
         </button>
       </form>
-      <div class="examples" role="group" aria-label="Questions d’exemple">
+      <div class="examples" role="group" aria-label="Exemples de questions">
         <button type="button" data-q="0" aria-pressed="false">Délais de paiement en Espagne</button>
         <button type="button" data-q="1" aria-pressed="false">Congés payés en Allemagne</button>
-        <button type="button" data-q="2" aria-pressed="false">Garder ses factures en France</button>
+        <button type="button" data-q="2" aria-pressed="false">Archivage des factures en France</button>
       </div>
     </div>
 
-    <div class="work" id="work" aria-live="polite">
-      <p class="now" id="now"></p>
-      <ol class="reads" id="reads"></ol>
-      <p class="answer" id="answer"></p>
-      <p class="next" id="next"><a class="link" href="#sources">Voir comment Banc cite ses sources</a></p>
+    <div class="work" id="work">
+      <ol class="pages" id="pages"></ol>
+      <div class="reply">
+        <p class="now" id="now"></p>
+        <p class="answer" id="answer"></p>
+        <ol class="reads" id="reads"></ol>
+        <p class="next" id="next"><a class="link" href="#sources">Voir comment Banc cite ses sources</a></p>
+      </div>
     </div>
+    <p class="sr" id="say" role="status"></p>
   </div>
-
-  <button class="pause" type="button" id="pause" aria-pressed="false" data-verre="bord:14 force:1 flou:3"><span class="pause-long">Mettre l’animation en pause</span><span class="pause-short" aria-hidden="true">Pause</span></button>
 </section>
 
 <section class="proof" id="sources" aria-labelledby="t-sources">
-  <div class="proof-head">
-    <h2 id="t-sources">Chaque renvoi ouvre le texte cité</h2>
-    <p class="plate-note">Banc écarte les pages périmées ou sans auteur.</p>
-  </div>
+  <h2 id="t-sources">Chaque numéro renvoie à sa source</h2>
   <div class="plate">
-    <div class="plate-a">
-      <p class="plate-q">Combien de temps faut-il garder ses factures en France&nbsp;?</p>
-      <p class="plate-answer" id="plate-answer">Gardez vos factures dix ans&nbsp;: le Code de commerce l’impose pour les pièces <span class="nw">comptables<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button>.</span> Pour l’administration fiscale, six ans <span class="nw">suffisent<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></p>
-      <figure class="extract" id="extrait">
-        <blockquote class="extract-text" aria-live="polite"><p id="extrait-text"></p></blockquote>
-        <figcaption id="extrait-from"></figcaption>
-      </figure>
-    </div>
-    <div class="plate-b">
-      <p class="plate-h">Trois pages lues, deux retenues.</p>
-      <ol class="src-list">
-        <li data-src="0" class="is-on"><button class="src-btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait"><span class="ref" aria-hidden="true">1</span><span class="src-path">legifrance.gouv.fr › Code de commerce › article&nbsp;L123‑22</span></button></li>
-        <li data-src="1"><button class="src-btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait"><span class="ref" aria-hidden="true">2</span><span class="src-path">legifrance.gouv.fr › Livre des procédures fiscales › article&nbsp;L102&nbsp;B</span></button></li>
-        <li class="is-off"><span class="ref ref--off" aria-hidden="true">×</span><span class="src-path">Un site de conseils, page de 2014&nbsp;: elle confond les deux délais.</span></li>
-      </ol>
-    </div>
+    <p class="plate-q">Combien de temps une entreprise française doit‑elle garder ses factures&nbsp;?</p>
+    <p class="plate-answer" id="plate-answer"><span class="plate-s">Gardez vos factures <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button><button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></span> <span class="plate-s">Le Code de commerce l’impose pour les pièces <span class="nw">justificatives<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button>.</span></span> <span class="plate-s">À&nbsp;partir du 1<sup>er</sup>&nbsp;janvier&nbsp;2027, le droit fiscal impose aussi <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></span></p>
   </div>
+  <figure class="leaf" id="extrait">
+    <blockquote class="leaf-page" id="extrait-text"><div class="leaf-art is-open"><div class="leaf-above"><p class="leaf-head"><span class="ref" aria-hidden="true">1</span><span aria-hidden="true">Code de commerce, article&nbsp;L123‑22, deuxième alinéa.</span><a class="link link--out" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006219327" hreflang="fr" target="_blank" rel="noopener">Lire l’article sur <span class="nw">Légifrance<svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 3H9v5.5M9 3 3 9"></path></svg></span><span class="sr"> : L123‑22 (nouvel onglet)</span></a></p><div class="leaf-side"><p>Les documents comptables sont établis en euros et en langue française.</p></div></div><p class="leaf-hit"><span class="leaf-words"><span>Les </span><span>documents </span><span>comptables </span><br class="leaf-cut"><span>et </span><span>les </span><span>pièces </span><span>justificatives </span><br class="leaf-cut"><span>sont </span><span>conservés </span><br class="leaf-cut"><span>pendant </span><span>dix&nbsp;ans.</span></span></p><div class="leaf-side"><p>Les documents comptables relatifs à l’enregistrement des opérations et à l’inventaire sont établis et tenus sans blanc ni altération d’aucune sorte, dans des conditions fixées par décret en Conseil d’État.</p></div></div><div class="leaf-art"><div class="leaf-above"><p class="leaf-head"><span class="ref" aria-hidden="true">2</span><span aria-hidden="true">Livre des procédures fiscales, article&nbsp;L102&nbsp;B. Version issue de la loi du 25&nbsp;juin&nbsp;2026, applicable aux pièces dont le délai de conservation expire après le 1<sup>er</sup>&nbsp;janvier&nbsp;2027.</span><a class="link link--out" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054566874/2027-01-01" hreflang="fr" target="_blank" rel="noopener">Lire l’article sur <span class="nw">Légifrance<svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 3H9v5.5M9 3 3 9"></path></svg></span><span class="sr"> : L102 B (nouvel onglet)</span></a></p><div class="leaf-side"><p>Les livres, registres, documents ou pièces […]</p></div></div><p class="leaf-hit"><span class="leaf-words"><span>sont </span><span>conservés </span><span>pendant </span><span>un </span><span>délai </span><span>de </span><span>dix&nbsp;ans</span></span></p><div class="leaf-side"><p>à compter […] de la date à laquelle les documents ou pièces ont été établis.</p></div></div></blockquote>
+    <figcaption class="sr" id="extrait-from" aria-live="polite">Code de commerce, article&nbsp;L123‑22, deuxième alinéa.</figcaption>
+  </figure>
+  <canvas class="proof-school" aria-hidden="true"></canvas>
 </section>
 
 <section class="split" id="recoupement" aria-labelledby="t-recoupement">
   <canvas class="split-school" aria-hidden="true"></canvas>
-  <div class="split-head">
-    <h2 id="t-recoupement">Quand les sources se contredisent</h2>
-    <p class="split-note">Banc regarde la date de chaque page. Il retient le texte en vigueur et vous montre ce qu’il a écarté.</p>
-  </div>
+  <h2 id="t-recoupement">Quand les sources se contredisent</h2>
+  <p class="split-rule">Banc retient le texte en vigueur et vous montre ce qu’il a écarté.</p>
   <div class="split-stage">
-    <p class="split-q">Combien de jours de congés payés gagne-t-on par mois d’arrêt maladie en France&nbsp;?</p>
+    <p class="split-q">Combien de jours de congés payés un salarié acquiert‑il par mois d’arrêt maladie non&nbsp;professionnel&nbsp;?</p>
     <div class="claims">
       <div class="claim claim--off">
         <p class="claim-fig"><span class="claim-n">0</span> <span class="claim-u">jour par mois</span></p>
-        <p class="claim-cap"><span class="ref ref--off" aria-hidden="true">×</span><span class="claim-t"><span class="sr">Écarté&nbsp;: 9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span><span class="claim-v" aria-hidden="true">Écarté</span><span class="claim-f" aria-hidden="true">9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span></span></p>
+        <p class="claim-cap"><span class="sr">Écarté&nbsp;: 9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span><span class="claim-v" aria-hidden="true"><span class="ref ref--off" aria-hidden="true">×</span>Écarté&nbsp;: <span class="claim-z">0</span>&nbsp;jour</span><span class="claim-f" aria-hidden="true">9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span></p>
       </div>
       <div class="claim claim--on">
-        <p class="claim-fig"><span class="claim-n">2</span> <span class="claim-u">jours par mois</span></p>
-        <p class="claim-cap"><span class="ref" aria-hidden="true">1</span><span class="claim-t"><span class="sr">Retenu&nbsp;: Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span><span class="claim-v" aria-hidden="true">Retenu</span><span class="claim-f" aria-hidden="true">Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span></span></p>
+        <p class="claim-fig"><span class="claim-n">2</span> <span class="claim-u">jours ouvrables par mois</span></p>
+        <p class="claim-cap"><span class="sr">Retenu&nbsp;: article&nbsp;L3141‑5‑1 du Code du travail et&nbsp;4&nbsp;pages à&nbsp;jour. Limite&nbsp;: 24&nbsp;jours ouvrables par période de&nbsp;référence.</span><span class="claim-v" aria-hidden="true"><span class="ref" aria-hidden="true">1</span>Retenu</span><span class="claim-f" aria-hidden="true">Article&nbsp;L3141‑5‑1 du Code du travail et&nbsp;4&nbsp;pages à&nbsp;jour. Limite&nbsp;: 24&nbsp;jours ouvrables par période de&nbsp;référence.</span><a class="link link--out claim-src" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049459068" hreflang="fr" target="_blank" rel="noopener">Lire l’article sur <span class="nw">Légifrance<svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 3H9v5.5M9 3 3 9"/></svg></span><span class="sr">&nbsp;: L3141‑5‑1 (nouvel onglet)</span></a></p>
       </div>
     </div>
   </div>
-  <button class="pause pause--split" type="button" aria-pressed="false" data-verre="bord:14 force:1 flou:3"><span class="pause-long">Mettre l’animation en pause</span><span class="pause-short" aria-hidden="true">Pause</span></button>
 </section>
 
 <section class="end" id="tarif" aria-labelledby="t-tarif">
-  <h2 id="t-tarif">Combien coûte Banc&nbsp;?</h2>
-  <p class="price">29&nbsp;€ par mois et par personne. Le premier mois est <span class="nw">offert<a class="ref ref--link" href="#conditions" aria-label="Condition 1">1</a>.</span></p>
-  <form class="field field--mail" id="signup" novalidate data-verre="bord:16 lentille:0">
-    <label class="sr" for="mail">Votre adresse e-mail professionnelle</label>
-    <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail professionnelle" aria-describedby="signup-msg">
-    <button class="btn btn--ink btn--field" id="signup-btn" type="submit"><span class="btn-txt">Recevoir mon accès</span><span class="send-spin" aria-hidden="true"></span></button>
+  <h2 id="t-tarif">Combien coûte&nbsp;Banc&nbsp;?</h2>
+  <p class="price"><span class="price-n"><span class="fig">29</span>&nbsp;€</span> <span class="price-s">HT par mois et par personne.</span> <span class="price-s">Le premier mois est <span class="nw">offert<a class="ref ref--link" href="#conditions" aria-label="Voir la note 1">1</a>.</span></span></p>
+  <form class="console console--mail" id="signup" novalidate data-verre="bord:16 force:1">
+    <div class="field field--ask">
+      <label class="sr" for="mail">Votre adresse e-mail professionnelle</label>
+      <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail professionnelle" aria-describedby="signup-msg">
+      <button class="send send--word" id="signup-btn" type="submit" data-empty="true"><span class="btn-txt">Recevoir mon accès</span><svg class="send-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"/></svg><span class="send-spin" aria-hidden="true"></span></button>
+    </div>
   </form>
   <p class="signup-msg" id="signup-msg" role="status"></p>
-  <p class="cond" id="conditions"><span class="ref" aria-hidden="true">1</span>Sans carte bancaire et sans engagement. Vous arrêtez quand vous voulez.</p>
+  <p class="cond" id="conditions"><span class="ref" aria-hidden="true">1</span>Sans carte bancaire et sans&nbsp;engagement.</p>
 </section>
 </main>
 
 <footer class="foot" aria-labelledby="t-foot">
   <h2 class="sr" id="t-foot">Pied de page</h2>
-  <canvas class="foot-word" aria-hidden="true"></canvas>
-  <div class="foot-grid">
-    <div class="foot-col">
-      <p class="foot-h">Banc</p>
-      <ul>
-        <li><a href="#demo"><span class="ref" aria-hidden="true">1</span>Démo</a></li>
-        <li><a href="#sources"><span class="ref" aria-hidden="true">2</span>Sources</a></li>
-        <li><a href="#tarif"><span class="ref" aria-hidden="true">3</span>Tarif</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Aide</p>
-      <ul>
-        <li><a href="#aide" data-nowhere>Centre d’aide</a></li>
-        <li><a href="#etat" data-nowhere>État du service</a></li>
-        <li><a href="#ecrire" data-nowhere>Nous écrire</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Légal</p>
-      <ul>
-        <li><a href="#confidentialite" data-nowhere>Confidentialité</a></li>
-        <li><a href="#mentions" data-nowhere>Mentions légales</a></li>
-        <li><a href="#conditions-utilisation" data-nowhere>Conditions d’utilisation</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Réseaux</p>
-      <ul>
-        <li><a href="#linkedin" data-nowhere>LinkedIn</a></li>
-        <li><a href="#bluesky" data-nowhere>Bluesky</a></li>
-      </ul>
-    </div>
+  <div class="foot-word" aria-hidden="true"></div>
+  <div class="foot-row">
+    <ul class="foot-links">
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#tarif">Tarif</a></li>
+      <li><a href="#demo">Haut de page</a></li>
+      <li class="foot-lang"><a href="en.html" data-lang="en" hreflang="en" lang="en">English</a></li>
+    </ul>
+    <p class="foot-by">Marque fictive conçue par Topiary.</p>
   </div>
-  <div class="foot-line">
-    <p>Marque fictive, conçue par Topiary.</p>
-    <p class="foot-note" id="foot-note" role="status"></p>
-    <a class="link" href="#demo">Revenir en haut</a>
-  </div>
+  <canvas class="foot-sea" aria-hidden="true"></canvas>
 </footer>
 
-<script type="module" src="banc.js"></script>
-</body>
+<script type="module" src="banc.js?v=13"></script>
+<div class="tp-fin" data-projet="banc" aria-hidden="true"></div></body>
 </html>

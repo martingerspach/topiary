@@ -4,14 +4,20 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glossa</title>
-<meta name="description" content="Glossa drafts every new string of your product in all your languages, has native speakers approve them on the real screen, and merges them back before you release.">
+<title>Glossa, software translation in your pull requests</title>
+<meta name="description" content="Glossa translates the new text in your app with every pull request. Native speakers approve it on screen before you release.">
+<meta property="og:title" content="Glossa">
+<meta property="og:description" content="Glossa translates the new text in your app with every pull request. Native speakers approve it on screen before you release.">
+<meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#ce0f3d">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<script src="../../lang.js?v=20261230a"></script>
 <link rel="preload" href="fonts/glossa-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/hero-tone.webp" as="image">
-<link rel="stylesheet" href="glossa.css">
+<script>if (window.fetch && location.protocol !== 'file:') window.glossaEarly = { 'img/hero-tone.webp': fetch('img/hero-tone.webp') };</script>
+<link rel="stylesheet" href="glossa.css?v=20261230x">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
   (function () {
@@ -22,8 +28,97 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.remove('preload'); }); });
   })();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500&amp;display=swap"><link rel="stylesheet" href="../retour.css"><script src="../retour.js" defer></script></head>
-<body><a class="tp-retour" href="../../index.html?projet=glossa#projets" data-projet="glossa"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16.5 10H4M8.5 5.5 4 10l4.5 4.5"/></svg><span class="tp-retour__label">Retourner sur Topiary</span></a>
+<noscript><style>.mast{position:absolute}.hero{min-height:max(100vh,79vw)}.plate--hero{inset:auto 0 0;aspect-ratio:2048/1607}@media(max-width:599px){.hero{min-height:calc(560px + 64vw)}}</style></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500&amp;display=swap" media="print" onload="this.media='all'"><style>html a.tp-retour {
+--tp-ink: #1F201E;
+--tp-paper: #F4F2EF;
+--tp-accent: #FF7360;
+--tp-ease: cubic-bezier(.22, .7, .18, 1);
+position: fixed;
+z-index: 2147483000;
+left: max(16px, env(safe-area-inset-left, 0px));
+bottom: max(16px, env(safe-area-inset-bottom, 0px));
+display: inline-flex;
+align-items: center;
+box-sizing: border-box;
+height: 44px;
+margin: 0;
+padding: 0 16px 0 12px;
+border: 0;
+border-radius: 10px;
+background: var(--tp-ink);
+color: var(--tp-paper);
+font: 500 16px/1 "Onest", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: -0.005em;
+text-transform: none;
+text-decoration: none;
+white-space: nowrap;
+cursor: pointer;
+-webkit-font-smoothing: antialiased;
+-webkit-tap-highlight-color: transparent;
+box-shadow: inset 0 0 0 1px rgb(244 242 239 / .14), 0 1px 2px rgb(0 0 0 / .16), 0 10px 28px -10px rgb(0 0 0 / .4);
+transition: background-color .6s var(--tp-ease), padding .5s var(--tp-ease);
+}
+html a.tp-retour:hover { background: color-mix(in oklab, var(--tp-ink) 84%, var(--tp-paper)); color: var(--tp-paper); text-decoration: none; }
+html a.tp-retour:focus { outline: none; }
+html a.tp-retour:focus-visible {
+outline: none;
+box-shadow: inset 0 0 0 2px var(--tp-accent), 0 1px 2px rgb(0 0 0 / .16), 0 10px 28px -10px rgb(0 0 0 / .4);
+}
+html a.tp-retour svg {
+display: block;
+flex: none;
+width: 20px;
+height: 20px;
+fill: none;
+stroke: currentColor;
+stroke-width: 1.6;
+stroke-linecap: round;
+stroke-linejoin: round;
+transition: transform .6s var(--tp-ease);
+}
+html a.tp-retour:hover svg { transform: translateX(-3px); }
+html a.tp-retour .tp-retour__label {
+display: block;
+overflow: hidden;
+max-width: 14em;
+margin-left: 8px;
+transition: max-width .5s var(--tp-ease), margin-left .5s var(--tp-ease), opacity .35s var(--tp-ease);
+}
+html a.tp-retour.is-compact:not(:hover):not(:focus-visible) { padding: 0 12px; }
+html a.tp-retour.is-compact:not(:hover):not(:focus-visible) .tp-retour__label { max-width: 0; margin-left: 0; opacity: 0; }
+.tp-fin {
+position: relative;
+z-index: 8;
+display: block;
+box-sizing: border-box;
+width: 100%;
+height: calc(76px + env(safe-area-inset-bottom, 0px));
+margin: 0;
+background: #1F201E;
+}
+@media (max-width: 600px) {
+html a.tp-retour[data-projet="banc"] {
+left: auto;
+right: max(16px, env(safe-area-inset-right, 0px));
+bottom: auto;
+top: max(14px, env(safe-area-inset-top, 0px));
+transition: background-color .6s var(--tp-ease), padding .5s var(--tp-ease), transform .5s var(--tp-ease);
+}
+html a.tp-retour[data-projet="banc"].is-away:not(:focus-visible) { transform: translateY(-80px); }
+html a.tp-retour[data-projet="banc"].is-fin { left: 16px; right: auto; top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.tp-fin[data-projet="banc"] { height: calc(136px + env(safe-area-inset-bottom, 0px)); background: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+html a.tp-retour, html a.tp-retour svg, html a.tp-retour .tp-retour__label { transition: none; }
+}
+@media (forced-colors: active) {
+html a.tp-retour { border: 1px solid LinkText; }
+}
+@media print {
+html a.tp-retour, .tp-fin { display: none; }
+}</style><script src="../retour.js?v=20261230a" defer></script></head>
+<body><a class="tp-retour" href="../../index.html?projet=glossa#projets" data-projet="glossa"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16.5 10H4M8.5 5.5 4 10l4.5 4.5"/></svg><span class="tp-retour__label">Back to Topiary</span></a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -41,7 +136,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="mast" data-tone="dark">
+<header class="mast is-quiet" data-tone="dark">
   <div class="wrap mast__row">
     <a class="brand" href="#top" aria-label="Glossa, back to top">
       <span class="brand__tile"><svg class="brand__mark" viewBox="0 0 9 9" aria-hidden="true"><use href="#mark"/></svg></span>
@@ -53,9 +148,13 @@
       <a href="#compare">Compare</a>
       <a href="#pricing">Pricing</a>
     </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <span class="lang__on" aria-current="true" lang="en">EN</span>
+      <a class="lang__to" href="fr.html" data-lang="fr" hreflang="fr" lang="fr" aria-label="Voir cette page en français">FR</a>
+    </div>
     <div class="mast__cta">
-      <a class="btn btn--light btn--sm" href="#demo">Start for free</a>
-      <a class="btn btn--dark btn--sm" href="#demo">Book a demo</a>
+      <a class="btn btn--main btn--sm" href="#demo">Start for free</a>
+      <a class="btn btn--second btn--sm" href="#demo">Book a demo</a>
     </div>
     <button class="mast__menu" type="button" aria-expanded="false" aria-controls="sheet">
       <span class="mast__menu-label" data-menu-label>Menu</span>
@@ -71,8 +170,8 @@
         <a href="#pricing">Pricing</a>
       </nav>
       <div class="sheet__cta">
-        <a class="btn btn--light" href="#demo">Start for free</a>
-        <a class="btn btn--dark" href="#demo">Book a demo</a>
+        <a class="btn btn--main" href="#demo">Start for free</a>
+        <a class="btn btn--second" href="#demo">Book a demo</a>
       </div>
     </div>
   </div>
@@ -81,71 +180,124 @@
 <main id="main">
 
   <!-- 1. Hero ------------------------------------------------------------------------------------------------- -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
+  <section class="hero" id="top" data-ground="crimson" aria-labelledby="hero-title">
     <div class="plate plate--hero" data-screen="hero" aria-hidden="true">
+      <canvas class="plate__seed"></canvas>
       <canvas></canvas>
-      <img class="plate__fallback" alt="" data-src="img/hero.webp" data-srcset="img/hero-1x.webp 1600w, img/hero.webp 3200w" sizes="100vw">
-      <noscript><img class="plate__fallback" src="img/hero-1x.webp" srcset="img/hero-1x.webp 1600w, img/hero.webp 3200w" sizes="100vw" alt=""></noscript>
+      <img class="plate__fallback" alt="" data-src="img/hero.webp" data-srcset="img/hero-1x.webp 1440w, img/hero.webp 2880w" sizes="100vw">
+      <noscript><img class="plate__fallback" src="img/hero-1x.webp" srcset="img/hero-1x.webp 1440w, img/hero.webp 2880w" sizes="100vw" alt=""></noscript>
     </div>
 
     <div class="wrap hero__strip">
       <a class="strip__news" href="#card-review">
         <span class="strip__news-key">Just shipped</span>
-        <span>Review strings on the live screen</span>
+        <span>Review translations on screen</span>
         <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <p class="strip__langs"><span class="sr">Glossa works in 24 languages, including French, German, Japanese, Spanish, Portuguese, Korean, Arabic, Italian, Dutch, Polish, Turkish, Hindi and Swedish.</span><span class="strip__langs-row" aria-hidden="true"><span lang="fr">Français</span><span lang="de">Deutsch</span><span lang="ja">日本語</span><span lang="es">Español</span><span lang="pt">Português</span><span lang="ko">한국어</span><span lang="ar">العربية</span><span lang="it">Italiano</span><span lang="nl">Nederlands</span><span lang="pl">Polski</span><span lang="tr">Türkçe</span><span lang="hi">हिन्दी</span><span lang="sv">Svenska</span></span></p>
     </div>
 
     <div class="wrap hero__body">
-      <h1 class="hero__title pixel" id="hero-title">Ship every release in every language.</h1>
-      <p class="hero__lede">Glossa drafts each new string in all your languages, has native speakers approve it on the real screen, and merges it back before you release.</p>
-      <div class="hero__cta">
-        <a class="btn btn--light" href="#demo">Start for free</a>
-        <a class="btn btn--dark" href="#workflow">See how it works</a>
+      <h1 class="hero__title pixel" id="hero-title">Ship every release in every language</h1>
+      <p class="hero__lede">Glossa translates the new text in your app with every pull request. Native speakers approve it on screen before you&nbsp;release.</p>
+      <div class="hero__cta" data-main>
+        <a class="btn btn--main" href="#demo">Start for free</a>
+        <a class="btn btn--second" href="#workflow">See how it works</a>
       </div>
     </div>
   </section>
 
   <script>
-    /* Hero plate: it keeps the engraving's own shape, hangs from the right edge and sits low enough that its
-       horizon (63.2 % down, haze included) stays under the buttons at every width; the hero grows to hold it whole.
-       Runs here, before the first paint, so nothing moves afterwards. */
+    /* Hero plate: it spans the hero, and its picture keeps the engraving's own shape, hung from the right edge (2100 px at
+       most: on wider screens the plain is drawn out to the left edge). On a computer the horizon (63.2 % down, haze
+       included) stays 32 px under the buttons; on a phone the raised hand (28.3 % down) starts 24 px under them, so hand
+       and head are whole. Runs here, before the first paint, so nothing moves afterwards. */
     window.glossaHero = function () {
       var hero = document.querySelector('.hero'), plate = document.querySelector('.plate--hero'), cta = document.querySelector('.hero__cta');
       if (!hero || !plate || !cta) return;
-      var AR = 2048 / 1607, CLEAR = 0.565;
-      var W = hero.clientWidth, zoom = W < 600 ? 1.55 : W < 1024 ? 1.08 : 1;
-      var pw = Math.ceil(W * zoom), ph = Math.ceil(pw / AR);
+      var AR = 2048 / 1607, W = hero.clientWidth, phone = W < 600;
+      var pw = Math.min(2100, Math.ceil(W * (phone ? 1.5 : W < 1024 ? 1.08 : 1))), ph = Math.ceil(pw / AR);
       hero.style.minHeight = '';
       var hMin = hero.offsetHeight;
       var ctaB = cta.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
-      var top = Math.max(Math.round(ctaB + 32 - CLEAR * ph), hMin - ph);
+      var top = phone ? Math.round(ctaB + 24 - 0.283 * ph) : Math.max(Math.round(ctaB + 32 - 0.565 * ph), hMin - ph);
+      if (!phone) {
+        /* the title never runs into the hand (69 % across the picture): where they would meet, the hand stays under it */
+        var words = document.createRange(), h1 = hero.querySelector('h1');
+        words.selectNodeContents(h1);
+        var t = words.getBoundingClientRect(), box = hero.getBoundingClientRect();
+        if (t.right - box.left > W - 0.32 * pw) top = Math.max(top, Math.round(t.bottom - box.top + 20 - 0.283 * ph));
+      }
       plate.classList.add('is-placed');
-      plate.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px;left:' + (W - pw) + 'px;top:' + top + 'px';
+      plate.style.cssText = 'left:0;width:100%;height:' + ph + 'px;top:' + top + 'px';
       hero.style.minHeight = (top + ph) + 'px';
+      window.glossaSeed(plate, W, ph);
+    };
+    /* the threshold of the dot for each share of light ink (see screen.js, which uses it too) */
+    window.glossaLut = function () {
+      if (window.glossaLut.table) return window.glossaLut.table;
+      var n = 160, vals = new Float32Array(n * n), k = 0, i, j, c = [], out = new Uint8Array(256);
+      for (i = 0; i < n; i++) c.push(Math.cos(6.2831853 * ((i + 0.5) / n - 0.5)));
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++) vals[k++] = (c[i] + c[j]) * 0.5;
+      vals.sort();
+      for (i = 0; i < 256; i++) {
+        /* s > t covers `area`: t is the value below which (1 - area) of the samples fall */
+        var t = i === 0 ? 1 : i === 255 ? -1 : vals[Math.round((1 - i / 255) * (vals.length - 1))];
+        out[i] = Math.round((t + 1) / 2 * 255);
+      }
+      return (window.glossaLut.table = out);
+    };
+    /* The hero is never an empty field: the tower is screened here, before the first paint, with the same dots as the
+       engraving, which then develops around it. A 128 x 64 tone in the page, 64 greys, one letter each */
+    window.glossaSeed = function (plate, w, h) {
+      var cv = plate.querySelector('.plate__seed'), root = document.documentElement;
+      if (!root.classList.contains('has-gl') || plate.classList.contains('is-live')) return;
+      var tone = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMWWQHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgzwtlRBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFkzzwuaCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAInvywvfEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJpvwvvkHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANqvwtumMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARruvttpSBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABVuuvttrYCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYuuvtsrdDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCcuvwttshGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBEfvuuttslKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHlvtustroPCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCLovuvutspSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEPqvvvtusqXEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFSsvuutsssdGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVtwvvsttshJGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIbuvvvusssmOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLhvuutttsspWJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLPlvuuuuuttrcMLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNUqvuuustttsiPNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPParvuutuvuttmVPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRSetuuuwvvvttpaRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUitutuvtvutsqgUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXmtttttstsrsslXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZbpuuuuutssssspcZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfqtuvuttsrrrqqhccccccccccccccccccccccccccccccccccccccccccccccccccccccccfffffffffffffffffffffffffffffffffffffffffffffffffffffffffjsstuuvutstssrohfffffffffffffffffffffffffffffffffffffffffffffffffffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhnttvuuutssttsstrmjjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqttustrrqrrssrrswwtsmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkknnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnntutsrsrsrqsqrrrtuzvssnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnppppppppppppppppppppppppppppppppppppppppppppppppqssstsrstvuuursrrqqrqqrsssrsrvvsqqpppppppppppppppppppppppppppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrssttsvwuvxusttuvuuusssrrqqqqqrrtrrrsutwvuvuwvuvwwwwwvutttssssssssrrrrrrrrrrrrrrrrrrrrrttttttttttttttttttttttttttttttttttuuuuvwxxwwvsqqqrrssssuttttsutsptrrpqqqqtrqpqqqrrrstvvvwvuuvvuuvwwxxxyyyyxxwwwwwwwvvvvvvuuuuuuuxxwwxwwwwwwwwwwwwwwwwwwwxwxwxwwwxwwvtssrrqpppqqqrrrrrsttsutstrsqnoonntqqqrrrpqqqqqrrqqrtsrssuvuuuvuututsssrrqqprqrrssttuuvvwwxyyuuuuuututuutuuvuvuvwvvvuvvvuuuussrqpoonpnonnnpopqsqssrsttuutstssoonpoqqqrsqsrqqqqqrrqqoqrrqpppppoppqqrtvvwwttqqpppoqpppqqsrrstvwrsstttsuttttttutttutttustssrsqqppnooonommmmmoooqprqqqqsrttuuuwuuussttsrqqsqrqpqprrrrprqmmmpopoopoonppooonnnnpqrrqqnopooopopppqrtijjkjjjiiiggggffgffgfffgffhghhjjjllklllmnmnooopqqsrsrttttvvwvwvttrssttrrrssrrrqpttrrqsqrqmlnqpqpopppopoooooonlnnmlnnmnnmopnnppopcdfffffedcccbbcbcccdddcddccdeeefhikjkllnonmmmnonpqpsrpswwuusrrrqqqqqsrqqrsssrrqrrrrqqqqqpqonoonnnnnnjnnmmnmmllklmllmmmnomnnmlllobdefeefefddccbddcceefffeeedeggfggijjkmonmolkopppqqqnopmpqqstsssqqqqqqrrpqsrqqpqsrrrqqrppopnnpnoooonnnmnmlmlmlllllkkkkjlkkklklnoodffefefeffddcccdeefggggggfghhhhihjkllmklkkkmmmoonnmnnnqoqqrqssrsqqrqqrrprtrrqsrssspqqooonoonnonnmllkljjkjkkjkikkkjjiiijihjihjijkbdfeefffffggffgfghhiihhhiijiiijjjjjkjjklkkknmooonnmonnoppoppoononmnmnnmlmlklkkllkkjllmjkjljjllllkkjjiiiiiihhihiiiihghhihfggffffhwvvvuuuvvvvuutuutuuttsrolklmnnnnonnnooonnnopoqqqpoooopprrqqqpppoonnmmmmlmljljijjhghggfeeefeghhhihggfeffefffgefefggggfffffefeeffgxxxwxxxwwxwxvuuuuststttomonrstuuuuwvwvvxvvrrrtssrqrqrqrsqsrqrqpnnnmmnmmlmllmllmmlmljkihigihhhhgffgffeeddeddeefdefddedddedecdcdfessttsrtsssttsssrrqpnononmnllmponommmmmnmonononnmmnnmnmoooononmljkjijjhijiiijiijijkjjllmnmonppnnnmmnnllkjkjijjjgggeedddbccccbbcccpoooooooonopnnqoooonmmmlmlnjegmllkjjjjjkkkklkkjkkkjjijjjiihiiihgggfffeefeedfdefeeddccdddeeedfgfgffggfecZYddddcbbbbbaaZZaYabYZYZZhhiijhjjiijkiiklkjjjjlkkmmpqpkjlkihhhghiikjjkkiijjijhgggghhggghfhhghffedefffdfeeddddcddcccdcebbdccacbcccbbddcccabbabcbYZXaZZYXYYcdgeeeffgggefhfhlkkgjihkhhkklljjjigfgfefhgfgiiijjjiihgddeeeefeffhgefddddeefeeeeeeffffhhjijkjihhggfdedeedddddcbbbbabaaaYYVYYYXYYYcbdddeeffffddfghfeghfggggffggghggffeffeeffefghikjjhhhggdcbdddedeefddccddeedecdeeeeeeedaaabccccdggeeeeeeedecdccccbaaaZaaaZYZYZZaZXXWUVUTUUSRTRRTUXZdfefffffefgffggghgghhfffcdeghjjgefdccdcbcbbcddddccbbccddddcdeffhihfgcYVWWVWVVXXXabcdcbcbbbbaaaaaZYYYYYYWaZaaZYXTWVUUUTTTSVSSRRTUXYaZZaZaZbbbcddefgfggfefdcdcdefedcccccdcbbcbcdccccbccccedddeeilmlkkkjihgcbaXXVUUUUUWWUWVWWVVUSTSSRRQPQQQRPRRRRXUVTSUSTSQQSTUUTSRTTUVVVVVWVVWVVWXZZZZaaabcaYYYYZabbabababaZaaaZbaaaZaaabccccegjiiggihhhggfffdbaZXVVVTUSRSSRRQPOOOMPNNMNNQTOPPOPXYXXXVVVVVVVWWXWWUVVVVXXXYZZYXWVVXYZYZZZabbcaXWVWXYYXYYYYXXWWXXXZYZYaZYXYYZZZdfbbZZZYZZYXYXXaXYaaYXWWVWVVVVUUTSRQPQRRQRSQRUTSTRTUTTVVWVWWVWYWWXWWXVUUWWWWXWXWTRSTTVVWVXXXXYZaYXWXYYYZYYZYYYXWYYaaabbcbZXXYZcbbcZXXXVUUTQQPONONOPPPRRQRUTTUUUTVSRRRNNPOOPOOOOQQQQggggfffeddccbaZZZZZYYYXYaZaaWWVWVWXWXXXYYZYYXXVYWXYXXXYYYYYWYYXXZYbcedebZZYXWVUUSSTRSSQQPONONNNOONOPPOPPQSSUTUTSQTMMNMMMMLNLNMMLNPOOPOPQQPRSRRTRSTVTVVUUXWWVUUTUUVWUUVVWWXVVWVVWVWVWWWZZXXXXWVVUSSRRTSTSQQPOOOQRPPOOPPPONMMMLLJLMLLMLLLKKKLMLLMMMLJIJJJKJJLKKKJJGHGHIGGHIIHHHGHHGIIJLLLMOOOOOONOONQPPRSRTUVWYXWYZYXZbaehfehdacZYXXSRRRQPPNMONMPPMNOMNNMNNMLKLMLMPNMNLTRMKKJJKKKKLLIIJIIKJJJKLLJM';
+      var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-', M = 128, N = 64, T = [], i, x, y;
+      for (i = 0; i < tone.length; i++) T.push(A.indexOf(tone[i]) / 63);
+      var d = Math.min(window.devicePixelRatio || 1, 2), P = (window.innerWidth < 600 ? 4 : 6) / Math.SQRT2 * d, TAU = 6.2831853, Q = Math.SQRT1_2;
+      var iw = h * 2048 / 1607, left = (w - iw) * (w < 600 ? 0.8 : w < 1024 ? 0.78 : 1), R = 0.085 * h * d, cx = (left + 0.56 * iw) * d, cy = 0.6 * h * d;
+      var x0 = Math.floor(cx - 2 * R), y0 = Math.floor(cy - R), S = Math.ceil(2 * R) + 1, L = Math.ceil(4 * R) + 1, lut = window.glossaLut();
+      cv.width = L; cv.height = S;
+      cv.style.cssText = 'left:' + x0 / d + 'px;top:' + y0 / d + 'px;width:' + L / d + 'px;height:' + S / d + 'px';
+      var g = cv.getContext('2d'), im = g.createImageData(L, S), D = im.data;
+      for (y = 0; y < S; y++) for (x = 0; x < L; x++) {
+        var px = x0 + x + 0.5, py = y0 + y + 0.5, dx = (px - cx) / 2, dy = py - cy, dl = dy > 0 ? dy * 2.2 : dy, far = Math.sqrt(dx * dx + dl * dl) / R;
+        if (far >= 1) continue;
+        var u = (dx / R / 1.02 + 1) / 2 * M - 0.5, v = (dy / R / 1.02 + 1) / 2 * N - 0.5, a = u | 0, b = v | 0, fu = u - a, fv = v - b, o = b * M + a;
+        var c = (T[o] * (1 - fu) + T[o + 1] * fu) * (1 - fv) + (T[o + M] * (1 - fu) + T[o + M + 1] * fu) * fv;
+        var rx = TAU * (Q * (px - 0.5 + py - 0.5) / P), ry = TAU * (Q * (py - px) / P);
+        var n = Math.floor(rx / TAU + 0.5) * 0.06711056 + Math.floor(ry / TAU + 0.5) * 0.00583715, grain = 52.9829189 * (n - Math.floor(n));
+        c = Math.min(c, 0.965) * Math.min(1, Math.max(0, ((1 - far) * 2.2 - grain + Math.floor(grain)) * 4));
+        if (c < 0.004) continue;
+        var s = (Math.cos(rx) + Math.cos(ry)) * 0.5 , sx = Math.sin(rx), sy = Math.sin(ry);
+        var t = lut[Math.round(c * 255)] / 255 * 2 - 1, k = Math.PI / P * Math.max(Math.sqrt(sx * sx + sy * sy), 0.35);
+        var al = Math.min(1, Math.max(0, (s - t) / k + 0.5)) * Math.min(1, c / 0.03);
+        o = (y * L + x) * 4; D[o] = 255; D[o + 1] = 250; D[o + 2] = 251; D[o + 3] = al * 255;
+      }
+      g.putImageData(im, 0, 0);
     };
     window.glossaHero();
   </script>
 
   <!-- 2. Product ---------------------------------------------------------------------------------------------- -->
-  <section class="sec sec--paper" id="product" aria-labelledby="product-title">
+  <section class="sec sec--paper" id="product" data-ground="paper" data-lead="120" aria-labelledby="product-title">
     <div class="wrap sec__inner">
       <div class="intro intro--bento">
         <h2 class="intro__title pixel" id="product-title">Translation that ships with your code</h2>
-        <p class="intro__text">Glossa reads every pull request, finds the text people will see, and prepares it in each language with your glossary and tone. Nothing waits for a spreadsheet.</p>
+        <p class="intro__text">Glossa reads each pull request and finds the strings your users will see. It translates them with your glossary, so you no longer send spreadsheets to&nbsp;translators.</p>
       </div>
 
       <div class="bento">
 
         <article class="card card--wide" id="card-drafts">
-          <div class="card__plate"><img src="img/card-drafts.webp" srcset="img/card-drafts-1x.webp 820w, img/card-drafts.webp 1640w" sizes="(min-width: 1101px) 820px, 100vw" alt="" width="1640" height="1120" decoding="async"></div>
+          <div class="card__plate" data-plate="babel" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-babel.webp" width="1640" height="1352"><noscript><img class="plate__fallback" src="img/still-babel.webp" alt="" width="1640" height="1352"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--drafts" data-demo="drafts">
               <div class="ui__head">
                 <span class="ui__key">cart.add</span>
                 <span class="ui__src"><span class="ui__lang">EN</span>Add to cart</span>
-                <span class="tag tag--violet ui__state" data-state>6 of 6 drafted</span>
+                <span class="tag tag--violet ui__state" data-state>24 of 24 drafted</span>
               </div>
               <ol class="drafts">
                 <li><span class="ui__lang">FR</span><span class="drafts__text" data-type>Ajouter au <u>panier</u></span><span class="tag drafts__tag">Draft</span></li>
@@ -163,12 +315,32 @@
           </div>
           <div class="card__copy">
             <h3>Drafts in every language</h3>
-            <p>New strings are drafted in all your languages within minutes, in your words and your tone.</p>
+            <p>New strings are drafted in all your languages within minutes and sent for&nbsp;review.</p>
+          </div>
+        </article>
+
+        <article class="card card--stele" id="card-glossary">
+          <div class="card__plate" data-plate="stele" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-stele.webp?v=2" width="402" height="676"><noscript><img class="plate__fallback" src="img/still-stele.webp?v=2" alt="" width="402" height="676"></noscript></div>
+          <div class="card__stage" aria-hidden="true">
+            <div class="ui ui--glossary" data-demo="glossary">
+              <div class="ui__bar"><span class="ui__title">Glossary</span><span class="ui__meta" data-count>48 terms</span></div>
+              <dl class="terms">
+                <div><dt>workspace</dt><dd>espace de travail</dd><span class="ui__lang">FR</span></div>
+                <div><dt>cart</dt><dd>Warenkorb</dd><span class="ui__lang">DE</span></div>
+                <div class="terms__new" data-new><dt>checkout</dt><dd data-type>Kasse</dd><span class="ui__lang">DE</span></div>
+                <div><dt>sign in</dt><dd>se connecter</dd><span class="ui__lang">FR</span></div>
+                <div class="terms__lock"><dt>Glossa</dt><dd>Never translated</dd><span class="ui__lang">All</span></div>
+              </dl>
+            </div>
+          </div>
+          <div class="card__copy">
+            <h3>The same word everywhere</h3>
+            <p>Glossa applies your glossary and tone rules across the whole&nbsp;app.</p>
           </div>
         </article>
 
         <article class="card" id="card-review">
-          <div class="card__plate"><img src="img/card-review.webp" srcset="img/card-review-1x.webp 410w, img/card-review.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" loading="eager" decoding="async"></div>
+          <div class="card__plate" data-plate="sage" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-sage.webp?v=2" width="742" height="620"><noscript><img class="plate__fallback" src="img/still-sage.webp?v=2" alt="" width="742" height="620"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--screen" data-demo="review">
               <div class="shop">
@@ -183,96 +355,21 @@
               <div class="shop__cta">
                 <span class="shop__save">Merken</span>
                 <span class="shop__btn" data-target>
-                  <span class="shop__face"><span class="shop__label shop__label--long is-on" data-long>Weiter zur Kasse gehen</span><span class="shop__label" data-short>Zur Kasse</span></span>
+                  <span class="shop__face"><span class="shop__label shop__label--long" data-long>Weiter zur Kasse gehen</span><span class="shop__label is-on" data-short>Zur Kasse</span></span>
                   <span class="shop__mark"></span>
                 </span>
               </div>
-              <div class="note is-hidden" data-note>
+              <div class="note" data-note>
                 <span class="note__face">H</span>
-                <span class="note__body"><span class="note__who" data-who>Hana, German reviewer</span><span class="note__text">“Zur Kasse” fits and reads better.</span></span>
+                <span class="note__body"><span class="note__who">Hana, German reviewer</span><span class="note__text">“Zur Kasse” fits and reads better.</span></span>
+                <span class="note__do is-done" data-do><span>Approve</span><span>Approved</span></span>
               </div>
-              <div class="cursor" data-cursor><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1l13 9-6 1.4L5.3 18z"/></svg><span>Hana</span></div>
+              <div class="cursor" data-cursor><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1l13 9-6 1.4L5.3 18z"/></svg></div>
             </div>
           </div>
           <div class="card__copy">
             <h3>Reviewed on screen</h3>
-            <p>Native reviewers see each string where it lives, then approve it in one click.</p>
-          </div>
-        </article>
-
-        <article class="card" id="card-glossary">
-          <div class="card__plate"><img src="img/card-glossary.webp" srcset="img/card-glossary-1x.webp 410w, img/card-glossary.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" decoding="async"></div>
-          <div class="card__stage" aria-hidden="true">
-            <div class="ui ui--glossary" data-demo="glossary">
-              <div class="ui__bar"><span class="ui__title">Glossary</span><span class="ui__meta" data-count>48 terms</span></div>
-              <dl class="terms">
-                <div><dt>workspace</dt><dd>espace de travail</dd><span class="ui__lang">FR</span></div>
-                <div><dt>cart</dt><dd>Warenkorb</dd><span class="ui__lang">DE</span></div>
-                <div class="terms__new" data-new><dt>checkout</dt><dd data-type>Kasse</dd><span class="ui__lang">DE</span></div>
-                <div><dt>sign in</dt><dd>se connecter</dd><span class="ui__lang">FR</span></div>
-                <div class="terms__lock"><dt>Glossa</dt><dd>Never translated</dd><span class="ui__lang">All</span></div>
-              </dl>
-            </div>
-          </div>
-          <div class="card__copy">
-            <h3>Your words, every time</h3>
-            <p>Product terms and tone rules apply to every draft, in every language.</p>
-          </div>
-        </article>
-
-        <article class="card" id="card-fit">
-          <div class="card__plate"><img src="img/card-fit.webp" srcset="img/card-fit-1x.webp 410w, img/card-fit.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" decoding="async"></div>
-          <div class="card__stage" aria-hidden="true">
-            <div class="ui ui--fit" data-demo="fit">
-              <div class="ui__bar">
-                <span class="ui__src"><span class="ui__key">cart.add</span><span class="ui__lang">DE</span></span>
-                <span class="tag fit__verdict" data-verdict>Fits</span>
-              </div>
-              <div class="fit__body">
-                <div class="bfit is-over" data-bfit>
-                  <span class="bfit__frame"></span>
-                  <span class="bfit__btn"><span class="bfit__label bfit__label--long" data-long>Jetzt in den Warenkorb legen</span><span class="bfit__label">In den Warenkorb</span></span>
-                  <span class="bfit__ghost" data-ghost><span>Jetzt in den Warenkorb legen</span></span>
-                  <span class="bfit__rule"><em>160 px</em></span>
-                  <span class="bfit__over"><em data-over>+58 px</em></span>
-                </div>
-              </div>
-              <div class="fit__alt">
-                <span class="fit__was">Jetzt in den Warenkorb legen</span>
-                <span class="fit__now">In den Warenkorb<em class="tag tag--violet">Shorter</em></span>
-              </div>
-            </div>
-          </div>
-          <div class="card__copy">
-            <h3>Checked in its button</h3>
-            <p>Glossa measures each string in its button and offers a shorter one.</p>
-          </div>
-        </article>
-
-        <article class="card" id="card-merge">
-          <div class="card__plate"><img src="img/card-merge.webp" srcset="img/card-merge-1x.webp 410w, img/card-merge.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" decoding="async"></div>
-          <div class="card__stage" aria-hidden="true">
-            <div class="ui ui--pr" data-demo="pr">
-              <div class="ui__bar"><span class="ui__title">Translations for #482</span><span class="tag tag--violet">Open</span></div>
-              <div class="pr__body">
-                <ul class="pr__files">
-                  <li><span>locales/de.json</span><em>+4</em></li>
-                  <li><span>locales/ja.json</span><em>+4</em></li>
-                  <li><span>22 more files</span><em>+88</em></li>
-                </ul>
-                <ul class="pr__checks">
-                  <li data-check="8"><span class="pr__st"><svg class="pr__ok"><use href="#yes"/></svg><i class="pr__run"></i></span><span>Placeholders intact</span><em>8 s</em></li>
-                  <li data-check="11"><span class="pr__st"><svg class="pr__ok"><use href="#yes"/></svg><i class="pr__run"></i></span><span>Plurals complete</span><em>11 s</em></li>
-                  <li data-check="14"><span class="pr__st"><svg class="pr__ok"><use href="#yes"/></svg><i class="pr__run"></i></span><span>Every string fits</span><em>14 s</em></li>
-                </ul>
-                <div class="pr__people"><span class="pr__faces"><i>H</i><i>Y</i><i>S</i><i>+21</i></span><span>Approved in 24 languages</span></div>
-                <div class="pr__foot"><span>96 translations<span class="pr__langs">, 24 files</span></span><span class="pr__merge" data-merge>Merge</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="card__copy">
-            <h3>Back as a pull request</h3>
-            <p>Approved strings return as a pull request your CI already checks.</p>
+            <p>A native speaker reads each translation on the screen where it appears and approves it in one&nbsp;click.</p>
           </div>
         </article>
 
@@ -280,298 +377,140 @@
     </div>
   </section>
 
-  <!-- 3. Workflow --------------------------------------------------------------------------------------------- -->
-  <section class="sec sec--paper sec--ruled" id="workflow" aria-labelledby="workflow-title">
-    <div class="wrap sec__inner flow">
-      <div class="flow__text">
-        <h2 class="pixel flow__title" id="workflow-title">From pull request to every language</h2>
-        <ol class="steps" role="tablist" aria-label="How a release is translated">
-          <li role="presentation"><button class="step" role="tab" id="tab-1" aria-controls="flow-panel" aria-selected="true" data-step="0">
-            <span class="step__title">Glossa reads the pull request</span>
-            <span class="step__text">New and changed text is found the moment the pull request opens.</span>
-          </button></li>
-          <li role="presentation"><button class="step" role="tab" id="tab-2" aria-controls="flow-panel" aria-selected="false" tabindex="-1" data-step="1">
-            <span class="step__title">Drafted, then approved by people</span>
-            <span class="step__text">Drafts arrive in minutes. A native speaker approves each language.</span>
-          </button></li>
-          <li role="presentation"><button class="step" role="tab" id="tab-3" aria-controls="flow-panel" aria-selected="false" tabindex="-1" data-step="2">
-            <span class="step__title">Merged before you release</span>
-            <span class="step__text">Approved strings land in the same release as the code.</span>
-          </button></li>
-        </ol>
-      </div>
-
-      <div class="flow__stage" id="flow-panel" role="tabpanel" aria-labelledby="tab-1">
-        <div class="flow__plate"><img src="img/flow.webp" srcset="img/flow-1x.webp 680w, img/flow.webp 1360w" sizes="(min-width: 1101px) 660px, (min-width: 901px) 55vw, 100vw" alt="" width="1360" height="1040" decoding="async"></div>
-        <p class="flow__live" aria-live="polite" data-live>Pull request #482 adds 3 strings and changes 1.</p>
-        <div class="flow__scene" aria-hidden="true">
-
-          <div class="scene scene--diff" data-scene="0">
-            <div class="ui ui--diff">
-              <div class="diff__file">src/checkout/Cart.tsx</div>
-              <pre class="diff__code"><span class="diff__ln">41</span>  &lt;Button&gt;
-<span class="diff__ln diff__ln--add">42</span><span class="diff__add">+   {t("cart.add", <b data-hl>"Add to cart"</b>)}</span>
+  <!-- 3. Workflow: one window, the aqueduct from edge to edge ---------------------------------------------------- -->
+  <section class="flow" id="workflow" aria-labelledby="workflow-title" data-ground="violet" data-lead="120">
+    <div class="flow__plate" data-plate="aqueduct" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-aqueduct.webp" width="1920" height="1064"><noscript><img class="plate__fallback" src="img/still-aqueduct.webp" alt="" width="1920" height="1064"></noscript></div>
+    <div class="wrap flow__inner">
+      <h2 class="pixel flow__title" id="workflow-title">Follow a <br>pull&nbsp;request</h2>
+      <div class="flow__panel" id="flow-panel" role="tabpanel" aria-labelledby="tab-1">
+        <p class="sr" aria-live="polite" data-live>Pull request #482 adds 3 strings and changes 1.</p>
+        <div class="ui flow__ui">
+          <div class="flow__bar"><span class="flow__file" data-file aria-hidden="true">src/checkout/Cart.tsx</span>
+            <button class="flow__pause" type="button" aria-pressed="false" data-pause>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5h2v9H5zM9 3.5h2v9H9z"/><path class="i-play" d="M5 3.2l8 4.8-8 4.8z"/></svg>
+              <span class="sr" data-pause-label>Pause the walkthrough</span>
+            </button></div>
+          <div class="flow__body" aria-hidden="true">
+            <div class="scene is-on" data-scene="0"><pre class="diff__code"><span class="diff__ln">41</span>  &lt;Button&gt;
+<span class="diff__ln diff__ln--add">42</span><span class="diff__add">+ <span class="diff__c">  {t("</span>cart.add<span class="diff__c">",</span> <b data-hl>"Add to cart"</b><span class="diff__c">)}</span></span>
 <span class="diff__ln">43</span>  &lt;/Button&gt;
-<span class="diff__ln diff__ln--add">44</span><span class="diff__add">+ &lt;p&gt;{t("cart.free", <b data-hl>"Free returns"</b>)}&lt;/p&gt;</span>
-<span class="diff__ln diff__ln--add">45</span><span class="diff__add">+ &lt;p&gt;{t("cart.eta", <b data-hl>"Arrives {date}"</b>)}&lt;/p&gt;</span>
-<span class="diff__ln diff__ln--chg">46</span><span class="diff__chg">~ {t("cart.empty", <b data-hl>"Your cart is empty"</b>)}</span></pre>
-              <div class="diff__found"><span data-count>4</span> strings found</div>
-            </div>
-          </div>
-
-          <div class="scene scene--grid" data-scene="1">
-            <div class="ui ui--grid">
-              <div class="grid__head"><span>Release 4.2</span><span data-approved>21 of 24 approved</span></div>
-              <div class="grid" data-grid></div>
-              <div class="grid__legend"><span>Approved <i class="sq sq--ok"></i></span><span>Waiting for review <i class="sq sq--draft"></i></span></div>
-            </div>
-          </div>
-
-          <div class="scene scene--ship" data-scene="2">
-            <div class="ui ui--ship">
-              <div class="ship__title">Release 4.2 is ready in 24 languages</div>
-              <ol class="ship__log">
+<span class="diff__ln diff__ln--add">44</span><span class="diff__add">+ <span class="diff__t">&lt;p&gt;</span><span class="diff__c">{t("</span>cart.free<span class="diff__c">",</span> <b data-hl>"Free returns"</b><span class="diff__c">)}</span><span class="diff__t">&lt;/p&gt;</span></span>
+<span class="diff__ln diff__ln--add">45</span><span class="diff__add">+ <span class="diff__t">&lt;p&gt;</span><span class="diff__c">{t("</span>cart.eta<span class="diff__c">",</span> <b data-hl>"Arrives {date}"</b><span class="diff__c">)}</span><span class="diff__t">&lt;/p&gt;</span></span>
+<span class="diff__ln diff__ln--chg">46</span><span class="diff__chg">~ <span class="diff__c">{t("</span>cart.empty<span class="diff__c">",</span> <b data-hl>"Your cart is empty"</b><span class="diff__c">)}</span></span></pre></div>
+            <div class="scene" data-scene="1"><div class="grid" data-grid></div></div>
+            <div class="scene" data-scene="2"><ol class="ship__log">
                 <li><span>10:02</span>Pull request opened</li>
                 <li><span>10:06</span>Drafts in 24 languages</li>
-                <li><span>11:31</span>Last approval, Korean</li>
+                <li><span>11:31</span>Korean approved last</li>
                 <li><span>11:40</span>Merged into main</li>
-              </ol>
-              <div class="ship__langs" lang="mul"><span>FR</span><span>DE</span><span>ES</span><span>IT</span><span>PT</span><span>NL</span><span>PL</span><span>SV</span><span>DA</span><span>FI</span><span>NO</span><span>CS</span><span>TR</span><span>EL</span><span>RO</span><span>HU</span><span>UK</span><span>AR</span><span>HE</span><span>HI</span><span>JA</span><span>KO</span><span>ZH</span><span>TH</span></div>
-            </div>
+              </ol></div>
           </div>
+          <div class="flow__foot" aria-hidden="true"><span data-result>4 strings found</span><span class="flow__key" data-key><span><i class="sq sq--ok"></i>Approved</span><span><i class="sq sq--draft"></i>Draft</span></span></div>
         </div>
-        <button class="flow__pause btn-icon" type="button" aria-pressed="false" data-pause>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5h2v9H5zM9 3.5h2v9H9z"/><path class="i-play" d="M5 3.2l8 4.8-8 4.8z"/></svg>
-          <span class="sr" data-pause-label>Pause the walkthrough</span>
-        </button>
       </div>
+      <ol class="steps" role="tablist" aria-label="The three steps">
+        <li role="presentation"><button class="step" role="tab" id="tab-1" aria-controls="flow-panel" aria-selected="true" data-step="0">
+          <span class="step__title">Glossa reads the pull request</span>
+          <span class="step__text">New and changed strings are found as soon as the pull request&nbsp;opens.</span>
+        </button></li>
+        <li role="presentation"><button class="step" role="tab" id="tab-2" aria-controls="flow-panel" aria-selected="false" tabindex="-1" data-step="1">
+          <span class="step__title">A person reviews every&nbsp;draft</span>
+          <span class="step__text">AI writes the drafts in minutes. A native speaker of each language approves&nbsp;them.</span>
+        </button></li>
+        <li role="presentation"><button class="step" role="tab" id="tab-3" aria-controls="flow-panel" aria-selected="false" tabindex="-1" data-step="2">
+          <span class="step__title">Merged before you release</span>
+          <span class="step__text">Approved translations ship in the same release as the&nbsp;code.</span>
+        </button></li>
+      </ol>
     </div>
   </section>
 
-  <!-- 4. Dashboard -------------------------------------------------------------------------------------------- -->
-  <section class="sec sec--paper sec--ruled board" aria-labelledby="board-title">
-    <div class="wrap sec__inner">
-      <h2 class="pixel board__title" id="board-title">Every language on one screen</h2>
-      <p class="board__text">See what is drafted, what waits for a reviewer and what ships next, language by language.</p>
-      <div class="board__frame">
-        <div class="board__fit" data-fit>
-          <div class="dash" aria-hidden="true">
-            <aside class="dash__side">
-              <div class="dash__brand"><span class="brand__tile brand__tile--sm"><svg viewBox="0 0 9 9"><use href="#mark"/></svg></span><span><b>Glossa</b><small>Northwind app</small></span></div>
-              <div class="dash__group">Project</div>
-              <ul class="dash__nav">
-                <li class="is-on"><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h3v3H4z"/></svg><span>Overview</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h7v1H0zM0 3h5v1H0zM0 6h6v1H0z"/></svg><span>Strings</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M6 0h1v2H6zM5 1h1v2H5zM4 2h1v2H4zM0 3h1v2H0zM1 4h1v2H1zM3 4h1v2H3zM2 5h1v2H2z"/></svg><span>Review</span><em>37</em></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h6v7H0zM1 1v5h4V1zM2 2h2v1H2z"/></svg><span>Glossary</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h1v7H0zM1 0h5v1H1zM5 1h1v2H5zM1 3h5v1H1z"/></svg><span>Releases</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h7v5H0zM1 1v3h5V1zM3 5h1v1H3zM1 6h5v1H1z"/></svg><span>Screens</span></li>
-              </ul>
-              <div class="dash__group">Connected</div>
-              <ul class="dash__nav dash__nav--quiet">
-                <li>GitHub</li><li>Figma</li><li>Slack</li>
-              </ul>
-            </aside>
-            <div class="dash__main">
-              <div class="dash__top">
-                <div><b>Overview</b><small>Release 4.2 ships Thursday</small></div>
-                <div class="dash__tools"><span class="dash__search">Search strings</span><span class="dash__btn">Invite reviewer</span></div>
-              </div>
-              <div class="dash__kpis">
-                <div><small>Strings</small><b>18,402</b><em>+312 this week</em></div>
-                <div><small>Languages</small><b>24</b><em>Thai added in May</em></div>
-                <div><small>Waiting for review</small><b>37</b><em>Korean has 14</em></div>
-                <div><small>Time to approve</small><b>41 min</b><em>Median, last 30 days</em></div>
-              </div>
-              <div class="dash__row">
-                <div class="panel panel--cover">
-                  <div class="panel__head"><b>Coverage, release 4.2</b><small>3 in review</small></div>
-                  <div class="cover" data-cover></div>
-                </div>
-                <div class="panel panel--chart">
-                  <div class="panel__head"><b>Words shipped</b><small>Last 24 weeks</small></div>
-                  <div class="chart" data-chart>
-                    <div class="chart__months" data-months></div>
-                    <div class="chart__tip" data-tip><b data-tip-week>Week 44</b><span data-tip-val>6,120 words</span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="dash__row dash__row--three">
-                <div class="panel">
-                  <div class="panel__head"><b>Review queue</b><small>37 strings</small></div>
-                  <ul class="queue">
-                    <li><span class="who who--a">JS</span><span>cart.add</span><em>Korean</em></li>
-                    <li><span class="who who--a">JS</span><span>cart.free</span><em>Korean</em></li>
-                    <li><span class="who who--b">NK</span><span>cart.eta</span><em>Thai</em></li>
-                    <li><span class="who who--c">DL</span><span>cart.empty</span><em>Hebrew</em></li>
-                  </ul>
-                </div>
-                <div class="panel">
-                  <div class="panel__head"><b>Glossary at work</b><small>This week</small></div>
-                  <ul class="hits">
-                    <li><span>cart</span><b>212</b></li>
-                    <li><span>workspace</span><b>148</b></li>
-                    <li><span>sign in</span><b>96</b></li>
-                    <li><span>Glossa</span><b>Kept 41 times</b></li>
-                  </ul>
-                </div>
-                <div class="panel panel--next">
-                  <div class="panel__head"><b>Next release</b><small>Thursday</small></div>
-                  <div class="next">
-                    <b>4.2</b>
-                    <span>21 of 24 languages approved</span>
-                    <div class="next__left"><span><b>HE</b>Hebrew</span><span><b>KO</b>Korean</span><span><b>TH</b>Thai</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+  <!-- 4. The wall: 24 languages, each in its own script. White is approved, crimson still waits -------------------- -->
+  <section class="wall" id="languages" aria-labelledby="board-title">
+    <div class="wall__head" data-ground="crimson" data-lead="120">
+      <div class="wrap wall__inner">
+        <h2 class="pixel wall__title" id="board-title">Every language on one screen</h2>
+        <p class="wall__legend">Languages in white are approved. Those in red are still in&nbsp;review.</p>
+        <p class="wall__count"><span class="sr">21 of 24 languages approved</span><b class="pixel" data-count-wall aria-hidden="true">21</b><span data-count-said aria-hidden="true">of 24 languages approved</span></p>
       </div>
     </div>
+    <ul class="wall__grid" data-wall data-ground="paper">
+      <li class="tongue is-ok" data-code="fr"><span class="sr"><span lang="fr">Français</span></span><span class="tongue__name" aria-hidden="true">&#xE000;</span></li>
+      <li class="tongue is-ok" data-code="ja"><span class="sr"><span lang="ja">日本語</span></span><span class="tongue__name" aria-hidden="true">&#xE014;</span></li>
+      <li class="tongue is-ok" data-code="de"><span class="sr"><span lang="de">Deutsch</span></span><span class="tongue__name" aria-hidden="true">&#xE001;</span></li>
+      <li class="tongue is-ok" data-code="es"><span class="sr"><span lang="es">Español</span></span><span class="tongue__name" aria-hidden="true">&#xE002;</span></li>
+      <li class="tongue is-ok" data-code="ar"><span class="sr"><span lang="ar">العربية</span></span><span class="tongue__name" aria-hidden="true">&#xE011;</span></li>
+      <li class="tongue is-ok" data-code="it"><span class="sr"><span lang="it">Italiano</span></span><span class="tongue__name" aria-hidden="true">&#xE003;</span></li>
+      <li class="tongue is-ok" data-code="pl"><span class="sr"><span lang="pl">Polski</span></span><span class="tongue__name" aria-hidden="true">&#xE006;</span></li>
+      <li class="tongue is-ok" data-code="nl"><span class="sr"><span lang="nl">Nederlands</span></span><span class="tongue__name" aria-hidden="true">&#xE005;</span></li>
+      <li class="tongue is-ok" data-code="hi"><span class="sr"><span lang="hi">हिन्दी</span></span><span class="tongue__name" aria-hidden="true">&#xE013;</span></li>
+      <li class="tongue is-ok" data-code="pt"><span class="sr"><span lang="pt">Português</span></span><span class="tongue__name" aria-hidden="true">&#xE004;</span></li>
+      <li class="tongue is-ok" data-code="sv"><span class="sr"><span lang="sv">Svenska</span></span><span class="tongue__name" aria-hidden="true">&#xE007;</span></li>
+      <li class="tongue" data-code="ko"><span class="sr"><span lang="ko">한국어</span>, in review</span><span class="tongue__name" aria-hidden="true">&#xE015;</span></li>
+      <li class="tongue is-ok" data-code="el"><span class="sr"><span lang="el">Ελληνικά</span></span><span class="tongue__name" aria-hidden="true">&#xE00D;</span></li>
+      <li class="tongue" data-code="he"><span class="sr"><span lang="he">עברית</span>, in review</span><span class="tongue__name" aria-hidden="true">&#xE012;</span></li>
+      <li class="tongue is-ok" data-code="da"><span class="sr"><span lang="da">Dansk</span></span><span class="tongue__name" aria-hidden="true">&#xE008;</span></li>
+      <li class="tongue is-ok" data-code="tr"><span class="sr"><span lang="tr">Türkçe</span></span><span class="tongue__name" aria-hidden="true">&#xE00C;</span></li>
+      <li class="tongue is-ok" data-code="zh"><span class="sr"><span lang="zh">中文</span></span><span class="tongue__name" aria-hidden="true">&#xE016;</span></li>
+      <li class="tongue is-ok" data-code="fi"><span class="sr"><span lang="fi">Suomi</span></span><span class="tongue__name" aria-hidden="true">&#xE009;</span></li>
+      <li class="tongue is-ok" data-code="no"><span class="sr"><span lang="no">Norsk</span></span><span class="tongue__name" aria-hidden="true">&#xE00A;</span></li>
+      <li class="tongue is-ok" data-code="cs"><span class="sr"><span lang="cs">Čeština</span></span><span class="tongue__name" aria-hidden="true">&#xE00B;</span></li>
+      <li class="tongue is-ok" data-code="uk"><span class="sr"><span lang="uk">Українська</span></span><span class="tongue__name" aria-hidden="true">&#xE010;</span></li>
+      <li class="tongue" data-code="th"><span class="sr"><span lang="th">ไทย</span>, in review</span><span class="tongue__name" aria-hidden="true">&#xE017;</span></li>
+      <li class="tongue is-ok" data-code="hu"><span class="sr"><span lang="hu">Magyar</span></span><span class="tongue__name" aria-hidden="true">&#xE00F;</span></li>
+      <li class="tongue is-ok" data-code="ro"><span class="sr"><span lang="ro">Română</span></span><span class="tongue__name" aria-hidden="true">&#xE00E;</span></li>
+    </ul>
   </section>
 
-  <!-- 5. Compare ---------------------------------------------------------------------------------------------- -->
-  <section class="sec sec--paper sec--ruled" id="compare" aria-labelledby="compare-title">
-    <div class="wrap sec__inner">
-      <div class="intro intro--cmp">
-        <h2 class="pixel intro__title" id="compare-title">Why releases wait for translation</h2>
-        <p class="intro__text">When text leaves the code to be translated, it comes back late, out of context and with words nobody chose.</p>
-      </div>
-
-      <div class="versus">
-        <div class="versus__plate" aria-hidden="true"><img src="img/compare.webp" srcset="img/compare-1x.webp 460w, img/compare.webp 920w" sizes="(min-width: 1101px) 446px, 1px" alt="" width="920" height="1280" decoding="async"></div>
-        <table class="versus__table" role="table">
-          <caption class="sr">Glossa compared with spreadsheets and agencies</caption>
-          <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
-          <thead role="rowgroup">
-            <tr role="row">
-              <td role="cell"></td>
-              <th role="columnheader" scope="col" class="versus__us"><span class="versus__brand"><span class="brand__tile brand__tile--xs"><svg viewBox="0 0 9 9" aria-hidden="true"><use href="#mark"/></svg></span>Glossa</span></th>
-              <th role="columnheader" scope="col" class="versus__them">Spreadsheets and agencies</th>
-            </tr>
-          </thead>
-          <tbody role="rowgroup">
-            <tr role="row" data-vs>
-              <th role="rowheader" scope="row"><span class="vs__q">Minutes or weeks</span><span class="vs__sub">How long a release waits for its languages.</span></th>
-              <td role="cell" class="versus__us">
-                <div class="inst inst--cal" aria-hidden="true">
-                  <div class="inst__head"><span>October 2026</span><span>Release 4.2</span></div>
-                  <div class="inst__body">
-                    <div class="cal__wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-                    <div class="cal">
-                      <span class="cal__d">5</span><span class="cal__d">6</span><span class="cal__d">7</span><span class="cal__d is-ship">8</span><span class="cal__d">9</span><span class="cal__d is-we">10</span><span class="cal__d is-we">11</span>
-                      <span class="cal__d">12</span><span class="cal__d">13</span><span class="cal__d">14</span><span class="cal__d">15</span><span class="cal__d">16</span><span class="cal__d is-we">17</span><span class="cal__d is-we">18</span>
-                      <span class="cal__d">19</span><span class="cal__d">20</span><span class="cal__d">21</span><span class="cal__d">22</span><span class="cal__d">23</span><span class="cal__d is-we">24</span><span class="cal__d is-we">25</span>
-                      <span class="cal__d">26</span><span class="cal__d">27</span><span class="cal__d">28</span><span class="cal__d">29</span><span class="cal__d">30</span><span class="cal__d is-we">31</span><span class="cal__d is-we is-next">1</span>
-                    </div>
-                  </div>
-                  <div class="inst__foot"><span class="tag">Same day</span><span>10:02 to 11:40</span></div>
-                </div>
-                <p>Every language is merged 98 minutes after the pull request opens.</p>
-              </td>
-              <td role="cell" class="versus__them">
-                <div class="inst inst--cal" aria-hidden="true">
-                  <div class="inst__head"><span>October 2026</span><span>Release 4.2</span></div>
-                  <div class="inst__body">
-                    <div class="cal__wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-                    <div class="cal">
-                    <span class="cal__bands"><i class="cal__band is-from" style="grid-area:1/4/2/8;--t0:220ms;--dur:315ms"></i><i class="cal__band" style="grid-area:2/1/3/8;--t0:535ms;--dur:630ms"></i><i class="cal__band" style="grid-area:3/1/4/8;--t0:1165ms;--dur:630ms"></i><i class="cal__band is-to" style="grid-area:4/1/5/5;--t0:1795ms;--dur:315ms"></i></span>
-                      <span class="cal__d">5</span><span class="cal__d">6</span><span class="cal__d">7</span><span class="cal__d is-ship">8</span><span class="cal__d">9</span><span class="cal__d is-we">10</span><span class="cal__d is-we">11</span>
-                      <span class="cal__d">12</span><span class="cal__d">13</span><span class="cal__d">14</span><span class="cal__d">15</span><span class="cal__d">16</span><span class="cal__d is-we">17</span><span class="cal__d is-we">18</span>
-                      <span class="cal__d">19</span><span class="cal__d">20</span><span class="cal__d">21</span><span class="cal__d">22</span><span class="cal__d">23</span><span class="cal__d is-we">24</span><span class="cal__d is-we">25</span>
-                      <span class="cal__d">26</span><span class="cal__d">27</span><span class="cal__d">28</span><span class="cal__d is-back">29</span><span class="cal__d">30</span><span class="cal__d is-we">31</span><span class="cal__d is-we is-next">1</span>
-                    </div>
-                  </div>
-                  <div class="inst__foot"><span class="tag tag--crimson">21 days later</span><span>8 Oct to 29 Oct</span></div>
-                </div>
-                <p>Translations come back weeks later, after the release has shipped.</p>
-              </td>
-            </tr>
-            <tr role="row" data-vs>
-              <th role="rowheader" scope="row"><span class="vs__q">Real screen or spreadsheet</span><span class="vs__sub">Where each translation is checked.</span></th>
-              <td role="cell" class="versus__us">
-                <div class="inst inst--fit" aria-hidden="true">
-                  <div class="inst__head"><span>Checkout screen</span><span class="ui__lang">DE</span></div>
-                  <div class="inst__body">
-                    <div class="ctx ctx--screen"><img src="img/linen.webp" alt="" width="64" height="64" decoding="async"><span>Leinenhemd, Sand</span><em>79,00 €</em></div>
-                    <div class="bfit" data-bfit>
-                      <span class="bfit__frame"></span>
-                      <span class="bfit__btn"><span class="bfit__label">Zur Kasse</span></span>
-                      <span class="bfit__rule"><em>136 px</em></span>
-                    </div>
-                  </div>
-                  <div class="inst__foot"><span class="tag">Fits</span><span>Approved by Hana</span></div>
-                </div>
-                <p>Reviewers approve each string on the screen where it appears.</p>
-              </td>
-              <td role="cell" class="versus__them">
-                <div class="inst inst--fit" aria-hidden="true">
-                  <div class="inst__head"><span class="is-code">strings_de.xlsx</span><span class="ui__lang">DE</span></div>
-                  <div class="inst__body">
-                    <div class="ctx ctx--sheet"><span>checkout.cta</span><span>Weiter zur Kasse gehen</span></div>
-                    <div class="bfit is-over" data-bfit>
-                      <span class="bfit__frame"></span>
-                      <span class="bfit__btn"><span class="bfit__label bfit__label--long" data-long>Weiter zur Kasse gehen</span></span>
-                      <span class="bfit__ghost" data-ghost><span>Weiter zur Kasse gehen</span></span>
-                      <span class="bfit__rule"><em>136 px</em></span>
-                      <span class="bfit__over"><em data-over>+47 px</em></span>
-                    </div>
-                  </div>
-                  <div class="inst__foot"><span class="tag tag--crimson">Clipped</span><span>Found after release</span></div>
-                </div>
-                <p>Translators see a key in a spreadsheet, and long strings break buttons.</p>
-              </td>
-            </tr>
-            <tr role="row" data-vs>
-              <th role="rowheader" scope="row"><span class="vs__q">Glossary or guesswork</span><span class="vs__sub">Who decides what your product words are.</span></th>
-              <td role="cell" class="versus__us">
-                <div class="inst inst--terms" aria-hidden="true">
-                  <div class="inst__head"><span>The cart, in German</span><span>4 places</span></div>
-                  <div class="inst__body">
-                    <ul class="tl"><li style="--i:0"><span>Header</span><b>Warenkorb</b></li><li style="--i:1"><span>Checkout</span><b>Warenkorb</b></li><li style="--i:2"><span>Emails</span><b>Warenkorb</b></li><li style="--i:3"><span>Help center</span><b>Warenkorb</b></li></ul>
-                  </div>
-                  <div class="inst__foot"><span class="tag">1 name</span><span>for the cart</span></div>
-                </div>
-                <p>Your glossary gives each term one translation, everywhere.</p>
-              </td>
-              <td role="cell" class="versus__them">
-                <div class="inst inst--terms" aria-hidden="true">
-                  <div class="inst__head"><span>The cart, in German</span><span>4 places</span></div>
-                  <div class="inst__body">
-                    <ul class="tl"><li style="--i:0"><span>Header</span><b>Warenkorb</b></li><li style="--i:1"><span>Checkout</span><b class="is-off">Einkaufswagen</b></li><li style="--i:2"><span>Emails</span><b class="is-off">Korb</b></li><li style="--i:3"><span>Help center</span><b>Warenkorb</b></li></ul>
-                  </div>
-                  <div class="inst__foot"><span class="tag tag--crimson">3 names</span><span>for the cart</span></div>
-                </div>
-                <p>Each translator picks a word, so one feature ends up with three names.</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+  <!-- 5. Compare: one month. White is the day the languages are merged, crimson the days a release waits ------------- -->
+  <section class="sec sec--paper" id="compare" data-ground="paper" aria-labelledby="compare-title">
+    <div class="wrap wait">
+      <div class="wait__scene">
+        <div class="wait__plate" data-plate="scribe" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-scribe.webp?v=4" width="1320" height="320"><noscript><img class="plate__fallback" src="img/still-scribe.webp?v=4" alt="" width="1320" height="320"></noscript></div>
+        <h2 class="pixel wait__title" id="compare-title">Skip the <span class="wait__keep">three-week</span> wait</h2>
+        <div class="cal" data-cal>
+          <p class="cal__month" aria-hidden="true">October 2026</p>
+          <div class="cal__wd" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <p class="cal__say cal__say--us"><b class="pixel">Same day</b><span>In&nbsp;98&nbsp;minutes with&nbsp;Glossa</span></p>
+          <div class="cal__grid" aria-hidden="true">
+            <span class="cal__bars"><i style="grid-area:1/5/2/8"></i><i style="grid-area:2/1/3/8"></i><i style="grid-area:3/1/4/8"></i><i style="grid-area:4/1/5/4"></i></span>
+            <span class="cal__d is-out"><b>5</b></span><span class="cal__d is-out"><b>6</b></span><span class="cal__d is-out"><b>7</b></span><span class="cal__d is-ok"><b>8</b></span><span class="cal__d"><b>9</b></span><span class="cal__d"><b>10</b></span><span class="cal__d"><b>11</b></span>
+            <span class="cal__d"><b>12</b></span><span class="cal__d"><b>13</b></span><span class="cal__d"><b>14</b></span><span class="cal__d"><b>15</b></span><span class="cal__d"><b>16</b></span><span class="cal__d"><b>17</b></span><span class="cal__d"><b>18</b></span>
+            <span class="cal__d"><b>19</b></span><span class="cal__d"><b>20</b></span><span class="cal__d"><b>21</b></span><span class="cal__d"><b>22</b></span><span class="cal__d"><b>23</b></span><span class="cal__d"><b>24</b></span><span class="cal__d"><b>25</b></span>
+            <span class="cal__d"><b>26</b></span><span class="cal__d"><b>27</b></span><span class="cal__d"><b>28</b></span><span class="cal__d is-ok"><b>29</b></span><span class="cal__d is-out"><b>30</b></span><span class="cal__d is-out"><b>31</b></span><span class="cal__d is-out"><b>1</b></span>
+          </div>
+          <p class="cal__say cal__say--them"><b class="pixel">21 days later</b><span>With a&nbsp;spreadsheet or&nbsp;an&nbsp;agency</span></p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 6. Pricing ---------------------------------------------------------------------------------------------- -->
-  <section class="sec sec--paper sec--ruled" id="pricing" aria-labelledby="pricing-title">
+  <section class="sec sec--paper" id="pricing" aria-labelledby="pricing-title">
     <div class="wrap sec__inner">
       <div class="offer">
         <div class="offer__text">
-          <h2 class="offer__title" id="pricing-title">Start with 10,000 free words. Then pay $0.06 for each word you ship.</h2>
-          <p class="offer__sub">Native review is included in every language. No seats, no minimum, no contract.</p>
-          <div class="offer__cta">
-            <a class="btn btn--light" href="#demo">Start for free</a>
-            <a class="link link--inverse" href="#demo">Talk to us about volume<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <h2 class="offer__title" id="pricing-title">Your first 10,000 translated words are free. The rest cost $0.06&nbsp;each.</h2>
+          <p class="offer__sub">Review by a native speaker is included in every language. There are no seats to buy and no minimum. You can stop at any&nbsp;time.</p>
+          <div class="offer__cta" data-main>
+            <a class="btn btn--main" href="#demo">Start for free</a>
+            <a class="link link--inverse" href="#demo">Book a demo<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
         </div>
         <figure class="offer__figure">
-          <img src="img/hermes.webp" srcset="img/hermes-1x.webp 560w, img/hermes.webp 1120w" sizes="(min-width: 1101px) 540px, (min-width: 961px) 45vw, 100vw" alt="" width="1120" height="1200" decoding="async">
+          <div class="offer__plate" data-plate="hermes" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-hermes.webp" width="1427" height="1160"><noscript><img class="plate__fallback" src="img/still-hermes.webp" alt="" width="1427" height="1160"></noscript></div>
           <figcaption class="bill">
-            <span class="sr">Example: 48,210 words shipped in October, in 24 languages, cost $2,892.60.</span>
+            <span class="sr">Example invoice: 48,210 words translated in October in 24 languages. The first 10,000 words are free, so the total is $2,292.60.</span>
             <span class="bill__ui" aria-hidden="true">
-              <span class="bill__head"><b>October</b><span>Northwind app</span></span>
+              <span class="bill__head"><b>Example invoice</b><span>October</span></span>
               <span class="bill__rows">
                 <span><span>French</span><em>6,102 words</em></span>
                 <span><span>German</span><em>5,880 words</em></span>
                 <span><span>Japanese</span><em>4,410 words</em></span>
                 <span><span>21 others</span><em>31,818 words</em></span>
+                <span><span>10,000 free words</span><em>−$600.00</em></span>
               </span>
-              <span class="bill__total"><span>48,210 words</span><b>$2,892.60</b></span>
+              <span class="bill__total"><span>48,210 words</span><b>$2,292.60</b></span>
             </span>
           </figcaption>
         </figure>
@@ -582,7 +521,7 @@
 </main>
 
 <!-- 7. Footer ------------------------------------------------------------------------------------------------- -->
-<footer class="foot" aria-labelledby="foot-title">
+<footer class="foot" data-ground="crimson" data-lead="120" aria-labelledby="foot-title">
   <div class="wrap foot__inner">
     <div class="foot__main">
       <div class="foot__lead">
@@ -590,16 +529,16 @@
           <span class="brand__tile"><svg class="brand__mark" viewBox="0 0 9 9" aria-hidden="true"><use href="#mark"/></svg></span>
           <span class="brand__word">Glossa</span>
         </a>
-        <p class="foot__about" id="foot-title">Every release translated in its own pull request, and approved by native speakers.</p>
+        <p class="foot__about" id="foot-title">Your strings are translated in the pull request and approved by native&nbsp;speakers.</p>
       </div>
       <form class="demo" id="demo" novalidate>
         <label class="demo__label" for="demo-email">Work email</label>
-        <div class="demo__row">
+        <div class="demo__row" data-main>
           <input class="demo__input" id="demo-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required aria-describedby="demo-msg">
-          <button class="btn btn--light" type="submit" value="start">Start for free</button>
-          <button class="btn btn--dark" type="submit" value="demo">Book a demo</button>
+          <p class="demo__msg" id="demo-msg" aria-live="polite">We reply within one business day.</p>
+          <button class="btn btn--main" type="submit" value="start">Start for free</button>
+          <button class="btn btn--second" type="submit" value="demo">Book a demo</button>
         </div>
-        <p class="demo__msg" id="demo-msg" aria-live="polite">We reply within one working day.</p>
       </form>
     </div>
     <div class="foot__side">
@@ -608,18 +547,17 @@
           <h3>Product</h3>
           <ul>
             <li><a href="#card-drafts">Drafts</a></li>
-            <li><a href="#card-review">Review on screen</a></li>
             <li><a href="#card-glossary">Glossary</a></li>
-            <li><a href="#card-merge">Pull requests</a></li>
+            <li><a href="#card-review">Review on screen</a></li>
+            <li><a href="#workflow">Pull requests</a></li>
           </ul>
         </div>
         <div>
           <h3>Glossa</h3>
           <ul>
-            <li><a href="#workflow">How it works</a></li>
+            <li><a href="#workflow">Workflow</a></li>
             <li><a href="#compare">Compare</a></li>
             <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#demo">Book a demo</a></li>
           </ul>
         </div>
       </nav>
@@ -632,12 +570,12 @@
   <div class="plate plate--foot" data-screen="footer" aria-hidden="true">
     <canvas></canvas>
     <span class="foot__frame"></span>
-    <img class="plate__fallback" alt="" data-src="img/footer.webp" data-srcset="img/footer-1x.webp 1600w, img/footer.webp 3200w" sizes="100vw">
-    <noscript><img class="plate__fallback" src="img/footer-1x.webp" srcset="img/footer-1x.webp 1600w, img/footer.webp 3200w" sizes="100vw" alt=""></noscript>
+    <img class="plate__fallback" alt="" data-src="img/footer.webp" data-srcset="img/footer-1x.webp 1440w, img/footer.webp 2880w" sizes="100vw">
+    <noscript><img class="plate__fallback" src="img/footer-1x.webp" srcset="img/footer-1x.webp 1440w, img/footer.webp 2880w" sizes="100vw" alt=""></noscript>
   </div>
 </footer>
 
-<script src="screen.js"></script>
-<script src="glossa.js"></script>
-</body>
+<script src="screen.js?v=20261230a"></script>
+<script src="glossa.js?v=20261230w"></script>
+<div class="tp-fin" data-projet="glossa" aria-hidden="true"></div></body>
 </html>

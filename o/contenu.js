@@ -13,7 +13,7 @@
         noun: 'marque', // dans la phrase « Nous créons votre marque, vos médias et vos outils »
         lede: 'Vous lancez une activité ou votre image ne vous ressemble plus. Nous dessinons une identité complète, du nom au ton, puis nous la déclinons en composants d’interface pour qu’on la reconnaisse partout, du devis à l’application.',
         items: [
-          { t: 'Nom et logo', d: 'Un signe qui tient du favicon à l’enseigne' },
+          { t: 'Nom et logo', d: 'Un signe lisible du favicon à l’enseigne' },
           { t: 'Charte graphique', d: 'Couleurs, typographies, ton et règles d’usage' },
           { t: 'Design system', d: 'Les composants de vos interfaces, prêts à coder' },
         ],
@@ -38,7 +38,7 @@
         items: [
           { t: 'Application métier', d: 'Votre façon de travailler, sur ordinateur et téléphone' },
           { t: 'Automatisations', d: 'Vos logiciels s’échangent devis, relances et factures' },
-          { t: 'Agents IA sur mesure', d: 'Ils préparent le travail, vous validez' },
+          { t: 'Agents IA sur mesure', d: 'Ils préparent le travail et vous validez' },
           { t: 'Assistant sur vos documents', d: 'Il répond à partir de vos propres fichiers' },
         ],
       },

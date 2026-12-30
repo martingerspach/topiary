@@ -64,15 +64,31 @@ html a.tp-retour .tp-retour__label {
 html a.tp-retour.is-compact:not(:hover):not(:focus-visible) { padding: 0 12px; }
 html a.tp-retour.is-compact:not(:hover):not(:focus-visible) .tp-retour__label { max-width: 0; margin-left: 0; opacity: 0; }
 
-/* Banc, au téléphone : sa navigation occupe le bas de l'écran et sa question remplit le hero jusqu'à elle ; le haut
-   est libre. Le bouton se pose en haut à droite, sous le bouton Pause du hero tant qu'il est là (--tp-top, retour.js) */
+/* La fin de page : une bande de Topiary sous la landing (vers_topiary.py), où le bouton se pose sans couvrir le pied */
+.tp-fin {
+  position: relative;
+  z-index: 8;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(76px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  background: #1F201E;
+}
+
+/* Banc, au téléphone : sa barre tient le bas de l'écran (60 px) et sa question remplit le hero jusqu'à elle ; le haut
+   est libre. Le bouton s'y pose, à droite, s'efface quand on descend et finit au-dessus de la barre (retour.js) */
 @media (max-width: 600px) {
   html a.tp-retour[data-projet="banc"] {
     left: auto;
     right: max(16px, env(safe-area-inset-right, 0px));
     bottom: auto;
-    top: max(var(--tp-top, 14px), env(safe-area-inset-top, 0px));
+    top: max(14px, env(safe-area-inset-top, 0px));
+    transition: background-color .6s var(--tp-ease), padding .5s var(--tp-ease), transform .5s var(--tp-ease);
   }
+  html a.tp-retour[data-projet="banc"].is-away:not(:focus-visible) { transform: translateY(-80px); }
+  html a.tp-retour[data-projet="banc"].is-fin { left: 16px; right: auto; top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .tp-fin[data-projet="banc"] { height: calc(136px + env(safe-area-inset-bottom, 0px)); background: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html a.tp-retour, html a.tp-retour svg, html a.tp-retour .tp-retour__label { transition: none; }
@@ -81,5 +97,5 @@ html a.tp-retour.is-compact:not(:hover):not(:focus-visible) .tp-retour__label { 
   html a.tp-retour { border: 1px solid LinkText; }
 }
 @media print {
-  html a.tp-retour { display: none; }
+  html a.tp-retour, .tp-fin { display: none; }
 }
